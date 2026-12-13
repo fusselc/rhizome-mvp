@@ -1,9 +1,40 @@
 # Project Rhizome
 
-**A time-aware, conflict-native knowledge graph designed to preserve epistemic texture, intellectual lineage, and contested ideas.**  
-**Pilot domain:** Quantum Mechanics (Many-Worlds Interpretation).
+**Experimental relational knowledge architecture for contested ideas, provenance and temporal dependencies.**
 
----
+Pilot: Many-Worlds Interpretation (MWI). **Research status: experimental; no demonstrated general reasoning advantage.**
+
+## Research status — December 12, 2026
+
+Discovery I, an AI-led investigation of the MWI MVP at commit `5e9f2df415719815bd6335b3e4c5555616f5cd55`, reported rejection of its primary hypothesis.
+
+| Experiment | Rhizome | Comparator |
+|---|---:|---:|
+| Classifier error detection (balanced accuracy) | 80.91% | 89.26% (most accurate reviewer) |
+| Opposing argument retrieval | 46.56% | 70.05% (stance selector) |
+| Rare objection recovery | 46.81% | 25.00% (uniform) |
+| Rare supporting position recovery | 11.75% | 25.00% (uniform) |
+
+The reported primary difference was −8.35 percentage points (paired 95% CI −8.56 to −8.15). A weighted table reproduced all 81,920 tested one-step selections. Traversal favored objections regardless of rarity. Reported defects include temporal leakage, insertion-order-dependent omission and a failing live Neo4j comprehension query.
+
+These are reported Discovery I results, not a fresh independent replication. The study did not evaluate the separate Hubble tension benchmark, end-to-end LLM reasoning, human discovery or creative synthesis. It challenges the tested friction policy, not relational architectures in general. The research package is not included in this documentation change.
+
+## Revised research direction
+
+Separate disagreement, rarity, evidence quality, source independence and information gain. Investigate evidence auditing and meaningful multi-hop dependencies against strong information-equivalent table, symbolic and graph baselines. Preserve negative findings and retain components only where justified.
+
+## Project Rhizome: Genesis (proposed)
+
+A separate experimental laboratory for finite mathematical worlds with controlled observations, interventions and independently checkable ground truth. Begin with CPU-only deterministic experiments and no LLM; later compare pinned local models under matched conditions. Separate simulator, investigator and evaluator; freeze implementations before independently generated sealed evaluation. Network and file isolation must be enforced and verified, not merely requested in prompts. Pretraining contamination and synthetic benchmark bias remain residual risks.
+
+Genesis is planned, not implemented or validated by this README. See [research roadmap](ROADMAP.md) and [research integrity](research/governance/RESEARCH_INTEGRITY.md).
+
+## Original vision and scope
+
+The [original vision](docs/ORIGINAL_VISION.md) preserves the constitutional principles, four-engine design and original pilot success criteria. These describe design intentions, not verified capabilities. The MWI application scope remains unchanged; isolated research outside the pilot does not expand production scope or waive its original criteria.
+
+**Maintain texture. Do not flatten. Follow the evidence, not the architecture.**
+
 
 ## 🚀 Quickstart (Local Development)
 
@@ -39,118 +70,5 @@ uvicorn app.main:app --reload --app-dir backend --env-file .env
 
 ---
 
-## Strategic Mandate
 
-Project Rhizome is an epistemological intervention against information flattening.
-
-Most modern knowledge systems optimize for fast consensus: smooth summaries, compressed narratives, and “best answer” retrieval. This hides the actual process of knowledge formation—debate, methodological conflict, historical reversals, and unresolved tensions.
-
-Rhizome is built to do the opposite.
-
-It models knowledge as a **living, contested network** rather than a finished hierarchy.  
-The goal is not passive consumption, but active cultivation: users become **gardeners** of ideas, exploring how concepts emerge, clash, decay, and return.
-
----
-
-## Constitutional Principles (Non-Negotiable)
-
-1. **Knowledge as a Network, Not a Tree**  
-   Favor cycles and multi-parent structures over rigid taxonomies.
-
-2. **Conflict as Data**  
-   Disagreement is first-class structure, not noise to be removed.
-
-3. **Context is Queen**  
-   Every node carries methodological provenance and epistemic flavor.
-
-4. **Serendipity as the Metric**  
-   Optimize for reframing and non-obvious conceptual neighbors.
-
-5. **Time is Texture**  
-   Preserve birth, decay, dismissal, and resurgence through temporal versioning.
-
-6. **User as Gardener**  
-   Humans participate in curation through transparent, accountable interventions.
-
-7. **Depth Over Breadth**  
-   A deeply mapped pilot domain beats shallow global coverage.
-
----
-
-## System Architecture: Four Engines
-
-### Engine 1 — Ontological Engine
-Graph foundation with typed nodes/edges for:
-- intellectual development (`PROPOSES`, `REFINES`, `EXTENDS`)
-- critique (`CONTESTS`, `REFUTES`, `CRITIQUES`)
-- temporal dynamics (`RESURRECTS`, `ABANDONS`, `SUPERSEDES`)
-- lateral discovery (`RESONATES_WITH`)
-- governance transparency (`WEIGHTED_BY`)
-
-Includes edge-level timestamps and historical snapshots.
-
-### Engine 2 — Curation & Integrity Engine
-Stake-weighted governance with tiered source confidence:
-- Tier 1: Bedrock
-- Tier 2: Commentary
-- Tier 3: Fringe
-
-Supports pruning, grafting, community anchors, and visible weighting logic.
-
-### Engine 3 — Traversal & UX Engine
-Progressive disclosure:
-- Layer 0: Consensus frame with explicit contestation
-- Layer 1: Lineage + methodology + temporal context
-- Layer 2: Full rhizomatic texture
-
-Pathfinding uses methodology friction to make conceptual boundary-crossing explicit.
-
-### Engine 4 — Discovery & Justice Engine
-Pattern-mining for hidden structure:
-- structural resonance across domains
-- “dead ends that weren’t” resurrection signals
-- citation equity and under-recognition analysis
-
----
-
-## Pilot Guardrail (Strict Scope Lock)
-
-**This repository is locked to the Many-Worlds Interpretation (MWI) pilot domain.**
-
-No expansion beyond Quantum Mechanics until the pilot satisfies success criteria:
-
-- 100 users pass the 15-minute reframing test
-- 20+ users report genuinely non-obvious discoveries
-- 60% reframing rate is reached
-
-If these metrics are not met, scope expansion is prohibited.
-
----
-
-## Definition of Success
-
-Rhizome is successful only if users can quickly move from “answer retrieval” to **epistemic reframing**—understanding not just *what* ideas are, but *how* and *why* they became accepted, rejected, or revived.
-
-**Maintain texture. Do not flatten.**
-
----
-
-## Initial Technical Direction
-
-- **Graph DB:** Neo4j or ArangoDB
-- **API Layer:** Python (FastAPI) or TypeScript (Node)
-- **Frontend:** Progressive disclosure graph interface
-- **ML Components:** Methodology embeddings, resonance detection, resurrection classifier
-- **Governance:** Versioned, auditable contribution workflows with transparent weighting
-
----
-
-## Repository Status
-
-🚧 Early build phase (constitutional architecture + pilot foundation)
-
-Planned first milestone:
-- MWI seed ingestion
-- typed graph schema
-- historical snapshot queries
-- Layer 0 / Layer 1 traversal prototype
+The quickstart is retained from the original README; it has not been revalidated in this documentation update.
