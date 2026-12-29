@@ -1,3 +1,9 @@
+"""
+Unused ConceptNode relationship router.
+
+The live graph API is backend.app.routers.graph, which stores EDGE relationships
+between Idea nodes. This module is not mounted by app.main.
+"""
 import os
 import re
 from typing import Any, Dict

@@ -1,3 +1,9 @@
+"""
+Unused ConceptNode ingestion router.
+
+The live graph API is backend.app.routers.graph, which stores Idea nodes.
+This module is not mounted by app.main.
+"""
 import os
 from typing import Any, Dict
 

@@ -1,6 +1,3 @@
-fastapi
-uvicorn[standard]
-pydantic>=2.0
-neo4j>=5.20
-jinja2
-httpx
+# Canonical dependency list lives in backend/requirements.txt so the root and
+# backend files cannot drift. CI and the README install from the backend file.
+-r backend/requirements.txt

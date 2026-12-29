@@ -1,21 +1,24 @@
 // ──────────────────────────────────────────────────────────────────────────────
-// schema.cypher — Project Rhizome Neo4j 5.20 Schema
+// schema.cypher — Project Rhizome Neo4j 5.20 Community schema
 //
-// Run against a fresh database:
+// Apply against a running database (Neo4j does not auto-run this file):
 //   cat schema.cypher | docker exec -i rhizome-neo4j cypher-shell -u neo4j -p rhizome-secret
 //
-// Or via Neo4j Browser at http://localhost:7474
+// Or via Neo4j Browser at http://127.0.0.1:7474
+//
+// Community edition supports uniqueness constraints and the indexes below.
+// Property-existence, node-key, and property-type constraints require Enterprise
+// and are intentionally omitted.
+//
+// source_hash is optional. The API computes it when raw_quote or provenance is
+// present, and seed nodes may omit both fields.
 // ──────────────────────────────────────────────────────────────────────────────
 
 // ── Constraints ───────────────────────────────────────────────────────────────
 
-// Each Idea node must have a unique ID (enforces immutability of the key)
+// Each Idea node must have a unique ID
 CREATE CONSTRAINT idea_id_unique IF NOT EXISTS
   FOR (i:Idea) REQUIRE i.id IS UNIQUE;
-
-// Each Idea must carry a source_hash (provenance fingerprint)
-CREATE CONSTRAINT idea_source_hash_exists IF NOT EXISTS
-  FOR (i:Idea) REQUIRE i.source_hash IS NOT NULL;
 
 // ── Standard Indexes ──────────────────────────────────────────────────────────
 
@@ -31,14 +34,24 @@ CREATE INDEX idea_tier IF NOT EXISTS
 CREATE INDEX idea_method_flavor IF NOT EXISTS
   FOR (i:Idea) ON (i.method_flavor);
 
-// Edge timestamp index (enables efficient temporal snapshot queries)
+// Storage writes generic :EDGE relationships with a type property.
 CREATE INDEX edge_timestamp IF NOT EXISTS
-  FOR ()-[r:PROPOSES|CONTESTS|REFUTES|CRITIQUES|REFINES|EXTENDS|RESURRECTS|ABANDONS|SUPERSEDES|RESONATES_WITH]-()
+  FOR ()-[r:EDGE]-()
   ON (r.timestamp);
 
-// ── Vector Index (Neo4j 5.11+ / APOC) ────────────────────────────────────────
-// Stores 1536-dimensional embeddings (OpenAI text-embedding-3-small dimensions).
-// Used by Engine 4 (Discovery) for semantic resonance search.
+CREATE INDEX edge_type IF NOT EXISTS
+  FOR ()-[r:EDGE]-()
+  ON (r.type);
+
+// ── Full-text index ───────────────────────────────────────────────────────────
+// Keyword search across title, summary, and raw_quote.
+
+CREATE FULLTEXT INDEX idea_text_search IF NOT EXISTS
+  FOR (i:Idea) ON EACH [i.title, i.summary, i.raw_quote];
+
+// ── Vector index (reserved) ───────────────────────────────────────────────────
+// Current storage does not write i.embedding. This index is reserved for a
+// later discovery pass and uses 384-dimensional cosine vectors.
 
 CREATE VECTOR INDEX idea_embedding IF NOT EXISTS
   FOR (i:Idea) ON (i.embedding)
@@ -48,9 +61,3 @@ CREATE VECTOR INDEX idea_embedding IF NOT EXISTS
       `vector.similarity_function`: 'cosine'
     }
   };
-
-// ── Full-text index ───────────────────────────────────────────────────────────
-// Enables fast keyword search across title, summary, and raw_quote fields.
-
-CREATE FULLTEXT INDEX idea_text_search IF NOT EXISTS
-  FOR (i:Idea) ON EACH [i.title, i.summary, i.raw_quote];
