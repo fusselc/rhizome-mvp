@@ -1,11 +1,46 @@
 # Project Rhizome
 
-**A time-aware, conflict-native knowledge graph designed to preserve epistemic texture, intellectual lineage, and contested ideas.**  
-**Pilot domain:** Quantum Mechanics (Many-Worlds Interpretation).
+[![Backend CI](https://github.com/fusselc/rhizome-mvp/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/fusselc/rhizome-mvp/actions/workflows/backend-ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
----
+**Research prototype for time-aware evidence exploration and auditing.**
 
-## 🚀 Quickstart (Local Development)
+Rhizome models claims, sources, disagreements and intellectual lineage as a graph rather than reducing them to a single answer. The original pilot is the Many-Worlds Interpretation of quantum mechanics.
+
+## Try the local prototype
+
+Requires Python 3.11. The default in-memory mode runs without a database or model API:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r backend/requirements.txt
+uvicorn app.main:app --app-dir backend
+```
+
+Open [the graph UI](http://127.0.0.1:8000/) or [interactive API docs](http://127.0.0.1:8000/docs). On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`. Do not set `NEO4J_URI` or create a database-enabled `.env` for the in-memory quickstart.
+
+```bash
+cd backend
+python -m pytest -q
+```
+
+Example: `GET /graph/nodes/everett1957/neighborhood?year=1957` retrieves the available historical neighborhood; a year before the center node exists returns 404. `GET /graph/snapshot?year=1957` returns the broader historical snapshot.
+
+## Status and limitations
+
+| Area | Current status |
+| --- | --- |
+| Graph API | Typed nodes/edges and a seeded pilot, historical snapshots and neighborhoods |
+| Interface | Local Cytoscape graph UI |
+| Experimental traversal | Comprehension strings, resurrection signals and biased walks |
+| Neo4j | Optional backend; mocked unit tests are not live database validation |
+| Evidence auditing | Research direction; time correctness, provenance and reproducibility must be validated |
+| Governance, generalized discovery and comparative research | Proposed capabilities, not validated production features |
+
+This is not an independently validated inference engine. No claim of improved reasoning, reliable discovery, or benchmark superiority is made here. See [architecture](docs/architecture.md) and [engine contracts](docs/engine-contracts.md) for the project's longer-term design.
+
+## Optional Neo4j development
 
 **Step 1: Setup Environment**
 ```bash
@@ -77,7 +112,7 @@ The goal is not passive consumption, but active cultivation: users become **gard
 
 ---
 
-## System Architecture: Four Engines
+## Research Architecture: Four Engines (design and roadmap)
 
 ### Engine 1 — Ontological Engine
 Graph foundation with typed nodes/edges for:
@@ -135,7 +170,7 @@ Rhizome is successful only if users can quickly move from “answer retrieval”
 
 ---
 
-## Initial Technical Direction
+## Original Technical Direction (historical design)
 
 - **Graph DB:** Neo4j or ArangoDB
 - **API Layer:** Python (FastAPI) or TypeScript (Node)
@@ -147,7 +182,7 @@ Rhizome is successful only if users can quickly move from “answer retrieval”
 
 ## Repository Status
 
-🚧 Early build phase (constitutional architecture + pilot foundation)
+Early-stage research prototype. See the status matrix above for implemented and planned functionality.
 
 Planned first milestone:
 - MWI seed ingestion
