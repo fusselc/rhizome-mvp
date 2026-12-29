@@ -20,9 +20,10 @@ uvicorn app.main:app --app-dir backend
 
 Open [the graph UI](http://127.0.0.1:8000/) or [interactive API docs](http://127.0.0.1:8000/docs). On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`. Do not set `NEO4J_URI` or create a database-enabled `.env` for the in-memory quickstart.
 
+From the repository root:
+
 ```bash
-cd backend
-python -m pytest -q
+python -m pytest -q backend/tests
 ```
 
 Example: `GET /graph/nodes/everett1957/neighborhood?year=1957` retrieves the available historical neighborhood; a year before the center node exists returns 404. `GET /graph/snapshot?year=1957` returns the broader historical snapshot.
@@ -34,13 +35,17 @@ Example: `GET /graph/nodes/everett1957/neighborhood?year=1957` retrieves the ava
 | Graph API | Typed nodes/edges and a seeded pilot, historical snapshots and neighborhoods |
 | Interface | Local Cytoscape graph UI |
 | Experimental traversal | Comprehension strings, resurrection signals and biased walks |
-| Neo4j | Optional backend; mocked unit tests are not live database validation |
+| Neo4j | Optional Community backend; mocked unit tests are not live database validation |
 | Evidence auditing | Research direction; time correctness, provenance and reproducibility must be validated |
 | Governance, generalized discovery and comparative research | Proposed capabilities, not validated production features |
 
 This is not an independently validated inference engine. No claim of improved reasoning, reliable discovery, or benchmark superiority is made here. See [architecture](docs/architecture.md) and [engine contracts](docs/engine-contracts.md) for the project's longer-term design.
 
 ## Optional Neo4j development
+
+Run these commands from the repository root, with the same virtualenv used above.
+
+Neo4j Community is the Compose image. Ports 7474 and 7687 are published on `127.0.0.1` only. The default password in `.env.example` is a local development secret. Write endpoints are unauthenticated, so keep this stack on a local machine.
 
 **Step 1: Setup Environment**
 ```bash
@@ -49,7 +54,7 @@ cp .env.example .env
 
 **Step 2: Install Dependencies**
 ```bash
-python -m venv venv && source venv/bin/activate && pip install -r backend/requirements.txt
+python -m pip install -r backend/requirements.txt
 ```
 
 **Step 3: Start the Database**
@@ -58,9 +63,15 @@ docker compose up -d neo4j
 ```
 
 **Step 4: Apply the Schema**
+
+Compose does not auto-run `schema.cypher`. Apply the Community-compatible Idea schema after Neo4j is healthy:
+
 ```bash
-source .env && cat schema.cypher | docker exec -i rhizome-neo4j cypher-shell -u "$NEO4J_USER" -p "$NEO4J_PASSWORD"
+set -a && source .env && set +a
+cat schema.cypher | docker exec -i rhizome-neo4j cypher-shell -u "$NEO4J_USER" -p "$NEO4J_PASSWORD"
 ```
+
+The API also applies `schema.cypher` on startup when `NEO4J_URI` is set.
 
 **Step 5: Seed the Graph**
 ```bash
@@ -71,6 +82,14 @@ python scripts/seed_many_worlds.py
 ```bash
 uvicorn app.main:app --reload --app-dir backend --env-file .env
 ```
+
+To start Neo4j and the API together in Docker:
+
+```bash
+docker compose up --build
+```
+
+That publishes the UI on http://127.0.0.1:8000/.
 
 ---
 
@@ -184,8 +203,4 @@ Rhizome is successful only if users can quickly move from “answer retrieval”
 
 Early-stage research prototype. See the status matrix above for implemented and planned functionality.
 
-Planned first milestone:
-- MWI seed ingestion
-- typed graph schema
-- historical snapshot queries
-- Layer 0 / Layer 1 traversal prototype
+Already present in this repository: MWI seed data, a typed Idea graph, historical snapshot and neighborhood queries, and a local Cytoscape inspector. Layer 0 / Layer 1 progressive disclosure, live Neo4j CI, and the remaining curation and discovery engines are unfinished.
