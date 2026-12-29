@@ -107,10 +107,15 @@ class InMemoryGraphStore:
 
     def neighborhood(self, node_id: str, year: int) -> Tuple[Node, List[Node], List[Edge]]:
         center = self.get_node(node_id)
+        if center.year > year:
+            raise KeyError(f"Node '{node_id}' does not exist in year {year}.")
 
         filtered_edges = [
             edge for edge in self.edges
-            if edge.timestamp <= year and (edge.from_id == node_id or edge.to_id == node_id)
+            if edge.timestamp <= year
+            and (edge.from_id == node_id or edge.to_id == node_id)
+            and self.nodes[edge.from_id].year <= year
+            and self.nodes[edge.to_id].year <= year
         ]
 
         neighbor_ids: Set[str] = {node_id}
@@ -118,7 +123,9 @@ class InMemoryGraphStore:
             neighbor_ids.add(edge.from_id)
             neighbor_ids.add(edge.to_id)
 
-        nodes = [self.nodes[nid] for nid in neighbor_ids]
+        nodes = [center] + [
+            self.nodes[nid] for nid in sorted(neighbor_ids - {node_id})
+        ]
         return center, nodes, filtered_edges
 
     def snapshot(self, year: int) -> Tuple[List[Node], List[Edge]]:
@@ -608,37 +615,42 @@ class Neo4jStorage:
         return zombies
 
     async def neighborhood(self, node_id: str, year: int) -> Tuple[Node, List[Node], List[Edge]]:
+        """Return only a center, neighbors, and edges available by the requested year."""
         import json
         center = await self.get_node(node_id)
+        if center.year > year:
+            raise KeyError(f"Node '{node_id}' does not exist in year {year}.")
+
         async with self._driver.session() as session:
             edge_result = await session.run(
                 """
                 MATCH (center:Idea {id: $node_id})-[r:EDGE]-(neighbor:Idea)
-                WHERE r.timestamp <= $year
+                WHERE center.year <= $year
+                  AND neighbor.year <= $year
+                  AND r.timestamp <= $year
                 RETURN r, neighbor
                 """,
                 node_id=node_id,
                 year=year,
             )
             edges: List[Edge] = []
-            neighbor_ids: Set[str] = {node_id}
+            neighbors: Dict[str, Node] = {}
             async for rec in edge_result:
-                props = dict(rec["r"])
-                edges.append(Edge(**props))
-                neighbor_props = dict(rec["neighbor"])
-                neighbor_props["authors"] = json.loads(neighbor_props.get("authors") or "[]")
-                neighbor_props["credibility_history"] = json.loads(
-                    neighbor_props.get("credibility_history") or "[]"
+                props = dict(rec["neighbor"])
+                props["authors"] = json.loads(props.get("authors") or "[]")
+                props["credibility_history"] = json.loads(
+                    props.get("credibility_history") or "[]"
                 )
-                neighbor_ids.add(neighbor_props["id"])
+                neighbor = Node(**props)
+                edge = Edge(**dict(rec["r"]))
+                # Also enforce the time boundary in the response construction.
+                if neighbor.year > year or edge.timestamp > year:
+                    continue
+                if neighbor.id != node_id:
+                    neighbors[neighbor.id] = neighbor
+                edges.append(edge)
 
-            nodes: List[Node] = [center]
-            for nid in neighbor_ids:
-                if nid != node_id:
-                    try:
-                        nodes.append(await self.get_node(nid))
-                    except KeyError:
-                        pass
+        nodes = [center] + [neighbors[nid] for nid in sorted(neighbors)]
         return center, nodes, edges
 
     async def serendipity_walk(

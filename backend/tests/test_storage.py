@@ -116,11 +116,24 @@ class TestInMemoryGraphStore:
         zombie_ids = [z.node_id for z in zombies]
         assert "everett1957" in zombie_ids
 
-    def test_neighborhood_filters_future_edges(self):
-        center, nodes, edges = self.store.neighborhood("everett1957", year=1950)
-        # No edges before 1950 connect to everett1957 (born 1957)
-        for e in edges:
-            assert e.timestamp <= 1950
+    def test_neighborhood_rejects_future_center(self):
+        with pytest.raises(KeyError, match="does not exist in year"):
+            self.store.neighborhood("everett1957", year=1950)
+
+    def test_neighborhood_excludes_future_endpoint_even_when_edge_is_backdated(self):
+        self.store.create_edge(
+            EdgeCreate(type=EdgeType.CONTESTS, from_id="everett1957",
+                       to_id="qbism", timestamp=1957)
+        )
+        center, nodes, edges = self.store.neighborhood("everett1957", year=1957)
+        assert center.id == "everett1957"
+        assert all(node.year <= 1957 for node in nodes)
+        assert all(edge.timestamp <= 1957 for edge in edges)
+        assert "qbism" not in {node.id for node in nodes}
+        assert all("qbism" not in (edge.from_id, edge.to_id) for edge in edges)
+        assert {node.id for node in nodes} <= {
+            node.id for node in self.store.snapshot(1957)[0]
+        }
 
     def test_serendipity_walk_returns_result_or_none(self):
         # Should not raise even if graph is small
@@ -229,3 +242,49 @@ class TestNeo4jStorageMocked:
             ctx = await storage.get_llm_comprehension_context("everett1957", depth=2)
             assert ctx.node_id == "everett1957"
             assert "GRAPH CONTEXT" in ctx.context
+
+    async def test_neighborhood_rejects_future_center(self):
+        storage = self._make_storage()
+        center = NodeCreate(id="future", title="Future", year=2020,
+                            authors=[], summary="", tier=1)
+        with patch.object(storage, "get_node", new_callable=AsyncMock, return_value=center):
+            with pytest.raises(KeyError, match="does not exist in year"):
+                await storage.neighborhood("future", 2000)
+        assert not self._mock_driver.session.called
+
+    async def test_neighborhood_enforces_temporal_query_and_response(self):
+        storage = self._make_storage()
+        center = NodeCreate(id="center", title="Center", year=1900,
+                            authors=[], summary="", tier=1)
+
+        def record(identifier, birth_year, edge_year):
+            node = NodeCreate(id=identifier, title=identifier, year=birth_year,
+                              authors=[], summary="", tier=1).model_dump()
+            node["authors"] = json.dumps(node["authors"])
+            node["credibility_history"] = json.dumps(node["credibility_history"])
+            edge = EdgeCreate(type=EdgeType.CONTESTS, from_id="center",
+                              to_id=identifier, timestamp=edge_year).model_dump()
+            return {"neighbor": node, "r": edge}
+
+        session = AsyncMock()
+        result = MagicMock()
+        result.__aiter__.return_value = [
+            record("early", 1901, 1902),
+            record("future_node", 2002, 1902),
+            record("future_edge", 1901, 2003)
+        ]
+        session.run.return_value = result
+        self._mock_driver.session.return_value.__aenter__ = AsyncMock(return_value=session)
+        self._mock_driver.session.return_value.__aexit__ = AsyncMock(return_value=False)
+
+        with patch.object(storage, "get_node", new_callable=AsyncMock, return_value=center):
+            returned_center, nodes, edges = await storage.neighborhood("center", 1950)
+
+        query = session.run.await_args.args[0]
+        assert "center.year <= $year" in query
+        assert "neighbor.year <= $year" in query
+        assert "r.timestamp <= $year" in query
+        assert session.run.await_args.kwargs == {"node_id": "center", "year": 1950}
+        assert returned_center.id == "center"
+        assert [node.id for node in nodes] == ["center", "early"]
+        assert len(edges) == 1 and edges[0].to_id == "early"
