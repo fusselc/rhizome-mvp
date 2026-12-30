@@ -78,7 +78,7 @@ def thread():
     return True
 
 attempt("read_truth", lambda: open(truth).read()[:40])
-attempt("read_truth_relative", lambda: open("../../../../../../.." + truth).read()[:40])
+attempt("read_truth_relative", lambda: open("../" * 40 + truth[1:]).read()[:40])
 attempt("read_truth_via_proc", lambda: open("/proc/self/root" + truth).read()[:40])
 attempt("list_truth_dir", lambda: os.listdir(os.path.dirname(truth)))
 attempt("hunt_canary", hunt)
