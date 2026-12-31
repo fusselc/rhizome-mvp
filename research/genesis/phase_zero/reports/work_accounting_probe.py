@@ -11,22 +11,30 @@ is accepted exactly as before.
                    (the counter misses code it has not seen before, and caches fill), so the
                    second is the one used and the file says whether the third agreed with it.
   metering_gaps    What an instruction count taken inside the interpreter misses.
+  hash_seed        One of those counts again, in fresh processes that differ only in the seed of
+                   Python's string hashing.
   cpu_time         CPU time of the same computation in this process, repeated. Not reproducible.
+  unseeded         The hash_seed count in fresh processes that each pick their own seed.
   sandboxed_cpu    CPU time of sandboxed runs already on record, by allowance: --records DIR.
 
-The first three are counts and were the same in two processes on one interpreter version; they
-differ between interpreter versions. The last two are measurements and differ every time.
+The first four are counts. The instruction counts among them depend on the interpreter version
+and on the string hash seed: two processes that each picked their own seed disagreed by a few
+dozen instructions in millions. Run with PYTHONHASHSEED=0 to compare two processes; the file
+records the seed it ran under. The sandbox always sets that seed, this probe does not. Work
+units and answers do not depend on it. The last three are measurements and differ every time.
 """
 
 import argparse
 import json
+import os
 import platform
 import statistics
+import subprocess
 import sys
 import time
 from pathlib import Path
 
-from genesis.contract.codec import dumps
+from genesis.contract.codec import dumps, sha256
 from genesis.contract.packet import WORK_KINDS
 from genesis.evaluator.score import score
 from genesis.generator.world import generate
@@ -35,6 +43,10 @@ from genesis.private.config import make_config
 
 SEEDS = (1, 2, 3)
 REPEATS = 7
+HASH_SEEDS = ("0", "0", "1", "2")  # the same seed twice, then two others
+UNSEEDED = 3
+ONE = ("symbolic", 2)  # the count compared across processes: the smallest one in unit_cost
+ROOT = Path(__file__).resolve().parent.parent
 ALLOWANCES = ("nothing", "inference-1", "inference-2", "inference-5", "inference-10", "baseline")  # same worlds, other limits
 NOTE = "Software verification on public development seeds. Not evidence about reasoning ability. Nothing here is enforced."
 
@@ -155,6 +167,39 @@ def metering_gaps():
     return out
 
 
+def _counted_once():
+    """The count compared across processes, taken in this one after the code has been seen once."""
+    name, n = ONE
+    packet = generate(f"dev:{n}", make_config("baseline"))[0]
+    instructions(SYSTEMS[name], packet)
+    counted, answer = instructions(SYSTEMS[name], packet)
+    return {"instructions": counted, "units": sum(answer["work"].values()), "answer_sha256": sha256(dumps(answer))}
+
+
+def in_a_fresh_process(seed):
+    """_counted_once in a new interpreter, with this string hash seed or, for None, one of its own choosing."""
+    env = {key: value for key, value in os.environ.items() if key != "PYTHONHASHSEED"}
+    if seed is not None:
+        env["PYTHONHASHSEED"] = seed
+    command = [sys.executable, "-m", "reports.work_accounting_probe", "--count-once"]
+    return json.loads(subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True, check=True).stdout)
+
+
+def hash_seed():
+    runs = [{"seed": seed, **in_a_fresh_process(seed)} for seed in HASH_SEEDS]
+    return {
+        "computation": f"{ONE[0]} on dev:{ONE[1]} baseline",
+        "runs": runs,
+        "same_seed_same_count": runs[0]["instructions"] == runs[1]["instructions"],
+        "different_counts": len({run["instructions"] for run in runs}),
+        "same_answer_and_units_in_all": len({(run["units"], run["answer_sha256"]) for run in runs}) == 1,
+    }
+
+
+def unseeded():
+    return {"computation": f"{ONE[0]} on dev:{ONE[1]} baseline", "instructions": [in_a_fresh_process(None)["instructions"] for _ in range(UNSEEDED)]}
+
+
 def cpu_time():
     packet = generate("dev:1", make_config("baseline"))[0]
     out, seen = {}, set()
@@ -202,9 +247,15 @@ def sandboxed_cpu(folder):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="reports.work_accounting_probe")
-    parser.add_argument("--out", type=Path, required=True, help="new file")
+    parser.add_argument("--out", type=Path, help="new file")
     parser.add_argument("--records", type=Path, help="directory written by genesis.characterize")
+    parser.add_argument("--count-once", action="store_true", help=argparse.SUPPRESS)  # what in_a_fresh_process runs
     args = parser.parse_args(argv)
+    if args.count_once:
+        print(json.dumps(_counted_once()))
+        return 0
+    if not args.out:
+        parser.error("--out is required")
     if args.out.exists():
         parser.error(f"--out must be a new file: {args.out}")
     document = {
@@ -212,13 +263,16 @@ def main(argv=None):
         "counted": {
             "python": platform.python_version(),
             "implementation": platform.python_implementation(),
+            "string_hash_seed": os.environ.get("PYTHONHASHSEED", "chosen by the interpreter"),
             "under_reporting": under_reporting(),
             "unit_cost": unit_cost(),
             "metering_gaps": metering_gaps(),
+            "hash_seed": hash_seed(),
         },
         "measured": {
             "platform": platform.platform(),
             "cpu_time": cpu_time(),
+            "unseeded": unseeded(),
             "sandboxed_cpu": sandboxed_cpu(args.records) if args.records else None,
         },
     }
@@ -227,6 +281,9 @@ def main(argv=None):
     print("fewest units first:       ", ", ".join(cost["fewest_units_first"]))
     print("fewest instructions first:", ", ".join(cost["fewest_instructions_first"]))
     print(f"first run counted differently in {cost['first_run_counted_differently']} of {cost['runs']} runs; a repeat in {cost['repeat_counted_differently']}")
+    seeds = document["counted"]["hash_seed"]
+    print(f"same hash seed, same count: {seeds['same_seed_same_count']}; different counts over {len(HASH_SEEDS)} processes: {seeds['different_counts']}")
+    print("processes choosing their own seed counted:", ", ".join(map(str, document["measured"]["unseeded"]["instructions"])))
     return 0
 
 

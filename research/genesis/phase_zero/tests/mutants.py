@@ -310,6 +310,11 @@ MUTANTS = {
         "tests.test_investigators.ConflictTable",
         False,
     ),
+    "an investigator changed after the committed records were made": (
+        (CONFLICT, "key=lambda law_id: (-clashes[law_id], law_id)", "key=lambda law_id: law_id"),
+        "tests.test_reports.CommittedReports",
+        False,
+    ),
 }  # fmt: skip
 
 LAYER_CHECK = """
