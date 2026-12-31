@@ -1,0 +1,54 @@
+{
+ "study a judged by cpu": {
+  "best candidate by cpu": "graph/id/constraint",
+  "best rival by cpu": "graph/id/flat",
+  "best / rival": {
+   "ratio": 0.7699,
+   "low": 0.7262,
+   "high": 0.8132
+  },
+  "the registered candidate / that rival": {
+   "ratio": 1.0031,
+   "low": 0.9323,
+   "high": 1.075
+  },
+  "constraint / flat, same core and row order": {
+   "table": {
+    "ratio": 0.8935,
+    "low": 0.8395,
+    "high": 0.9433
+   },
+   "table+spread": {
+    "ratio": 0.9333,
+    "low": 0.8839,
+    "high": 0.9879
+   },
+   "early": {
+    "ratio": 0.8918,
+    "low": 0.8312,
+    "high": 0.9565
+   },
+   "early+spread": {
+    "ratio": 0.9067,
+    "low": 0.8627,
+    "high": 0.9569
+   },
+   "graph": {
+    "ratio": 0.7699,
+    "low": 0.7262,
+    "high": 0.8132
+   },
+   "graph+spread": {
+    "ratio": 0.7742,
+    "low": 0.7334,
+    "high": 0.8132
+   }
+  }
+ },
+ "cpu ms over the first 10 worlds": {
+  "table, published": 525.1,
+  "table, cached": 223.4,
+  "graph, published": 1113.5,
+  "graph, cached": 178.9
+ }
+}

@@ -1,0 +1,1874 @@
+{
+ "worlds": 40,
+ "integrity": {
+  "inexact at full allowance": [],
+  "invalid answers": 0,
+  "wrong claims at any allowance": 0,
+  "stream and audit disagreements with the oracle": {
+   "recompute": 0,
+   "live": 0,
+   "view": 0,
+   "ledger": 0
+  },
+  "events checked": 12861
+ },
+ "hypotheses": {
+  "A1": {
+   "held": true,
+   "conflict F1, table/clash/flat and rhizome": {
+    "5": [
+     1.0,
+     0.9457
+    ],
+    "2": [
+     0.9457,
+     0.609
+    ],
+    "1": [
+     0.7268,
+     0.3649
+    ]
+   }
+  },
+  "A2": {
+   "held": false,
+   "rules, cheap and clash": {
+    "5": [
+     1.0,
+     1.0
+    ],
+    "2": [
+     0.9844,
+     0.9844
+    ],
+    "1": [
+     0.575,
+     0.5219
+    ]
+   }
+  },
+  "A3": {
+   "held": false,
+   "conflict F1 at 2 percent, clash and cheap": [
+    0.9913,
+    0.9913
+   ]
+  },
+  "A4": {
+   "held": true,
+   "early / table": {
+    "ratio": 0.7623,
+    "low": 0.7467,
+    "high": 0.7785
+   }
+  },
+  "A5": {
+   "held": true,
+   "constraint / reorder": {
+    "ratio": 0.7552,
+    "low": 0.723,
+    "high": 0.7871
+   },
+   "constraint / flat": {
+    "ratio": 0.7607,
+    "low": 0.726,
+    "high": 0.7949
+   }
+  },
+  "A6": {
+   "held": true,
+   "constraint / reorder": {
+    "ratio": 0.8424,
+    "low": 0.8226,
+    "high": 0.8618
+   },
+   "constraint / flat": {
+    "ratio": 0.8592,
+    "low": 0.8405,
+    "high": 0.8778
+   }
+  },
+  "B1": {
+   "held": true,
+   "view / recompute": {
+    "ratio": 0.2415,
+    "low": 0.2372,
+    "high": 0.246
+   }
+  },
+  "B2": {
+   "held": true,
+   "ledger / view": {
+    "ratio": 0.4219,
+    "low": 0.4098,
+    "high": 0.4338
+   }
+  },
+  "B3": {
+   "held": true,
+   "ledger / live": {
+    "ratio": 0.5832,
+    "low": 0.5595,
+    "high": 0.6082
+   }
+  },
+  "B4": {
+   "held": true,
+   "cpu, ledger / recompute": {
+    "ratio": 0.3942,
+    "low": 0.3691,
+    "high": 0.4216
+   },
+   "cpu, ledger / live": {
+    "ratio": 0.6124,
+    "low": 0.5784,
+    "high": 0.6522
+   },
+   "cpu, ledger / view": {
+    "ratio": 0.8515,
+    "low": 0.8284,
+    "high": 0.8809
+   }
+  },
+  "C1": {
+   "held": true,
+   "share": 0.2626
+  },
+  "C2": {
+   "held": true,
+   "share": 0.8487
+  }
+ },
+ "gates": {
+  "conflict as a constraint": {
+   "candidate": "early/id/constraint+spread",
+   "rival": "early/id/flat+spread",
+   "passes": true,
+   "checks": {
+    "exact": true,
+    "beats strongest rival by 10 percent": true,
+    "less cpu than that rival": true,
+    "beats its ablation by 5 percent": true
+   },
+   "units": {
+    "ratio": 0.8552,
+    "low": 0.8369,
+    "high": 0.8735
+   },
+   "cpu": 0.9067,
+   "ablation": 0.8297
+  },
+  "ledger, stream only": {
+   "candidate": "ledger",
+   "rival": "live",
+   "passes": true,
+   "checks": {
+    "exact": true,
+    "beats strongest rival by 10 percent": true,
+    "less cpu than that rival": true,
+    "beats its ablation by 5 percent": true
+   },
+   "units": {
+    "ratio": 0.5832,
+    "low": 0.5595,
+    "high": 0.6082
+   },
+   "cpu": 0.6124,
+   "ablation": 0.5832
+  },
+  "ledger, stream and audit": {
+   "candidate": "ledger",
+   "rival": "view",
+   "passes": true,
+   "checks": {
+    "exact": true,
+    "beats strongest rival by 10 percent": true,
+    "less cpu than that rival": true,
+    "beats its ablation by 5 percent": true
+   },
+   "units": {
+    "ratio": 0.4912,
+    "low": 0.4782,
+    "high": 0.5041
+   },
+   "cpu": 0.8515,
+   "ablation": 0.1493
+  }
+ },
+ "study a": {
+  "100|early/cheap/constraint": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 395377,
+   "traversal": 18170
+  },
+  "100|early/cheap/flat": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 460160,
+   "traversal": 13607
+  },
+  "100|early/cheap/reorder": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 469349,
+   "traversal": 18170
+  },
+  "100|early/clash/constraint": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 395377,
+   "traversal": 18170
+  },
+  "100|early/clash/flat": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 460160,
+   "traversal": 18170
+  },
+  "100|early/clash/reorder": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 469349,
+   "traversal": 18170
+  },
+  "100|early/id/constraint": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 395377,
+   "traversal": 18170
+  },
+  "100|early/id/constraint+spread": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 371810,
+   "traversal": 18170
+  },
+  "100|early/id/flat": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 460160,
+   "traversal": 13607
+  },
+  "100|early/id/flat+spread": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 434782,
+   "traversal": 13607
+  },
+  "100|early/id/reorder": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 469349,
+   "traversal": 18170
+  },
+  "100|early/id/reorder+spread": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 448128,
+   "traversal": 18170
+  },
+  "100|graph/cheap/constraint": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 1036679,
+   "traversal": 18170
+  },
+  "100|graph/cheap/flat": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 1362819,
+   "traversal": 13607
+  },
+  "100|graph/cheap/reorder": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 1372799,
+   "traversal": 18170
+  },
+  "100|graph/clash/constraint": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 1036679,
+   "traversal": 18170
+  },
+  "100|graph/clash/flat": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 1362819,
+   "traversal": 18170
+  },
+  "100|graph/clash/reorder": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 1372799,
+   "traversal": 18170
+  },
+  "100|graph/id/constraint": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 1036679,
+   "traversal": 18170
+  },
+  "100|graph/id/constraint+spread": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 1009804,
+   "traversal": 18170
+  },
+  "100|graph/id/flat": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 1362819,
+   "traversal": 13607
+  },
+  "100|graph/id/flat+spread": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 1342773,
+   "traversal": 13607
+  },
+  "100|graph/id/reorder": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 1372799,
+   "traversal": 18170
+  },
+  "100|graph/id/reorder+spread": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 1364786,
+   "traversal": 18170
+  },
+  "100|published:graph": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 1362819,
+   "traversal": 13607
+  },
+  "100|published:graph_degree": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 1381268,
+   "traversal": 24104
+  },
+  "100|published:rhizome": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 1340004,
+   "traversal": 24104
+  },
+  "100|published:rhizome_shuffled": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 1359203,
+   "traversal": 24104
+  },
+  "100|published:symbolic": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 1150871,
+   "traversal": 11627
+  },
+  "100|published:table": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 603672,
+   "traversal": 13607
+  },
+  "100|table/cheap/constraint": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 534062,
+   "traversal": 18170
+  },
+  "100|table/cheap/flat": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 603672,
+   "traversal": 13607
+  },
+  "100|table/cheap/reorder": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 605321,
+   "traversal": 18170
+  },
+  "100|table/clash/constraint": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 534062,
+   "traversal": 18170
+  },
+  "100|table/clash/flat": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 603672,
+   "traversal": 18170
+  },
+  "100|table/clash/reorder": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 605321,
+   "traversal": 18170
+  },
+  "100|table/id/constraint": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 534062,
+   "traversal": 18170
+  },
+  "100|table/id/constraint+spread": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 526132,
+   "traversal": 18170
+  },
+  "100|table/id/flat": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 603672,
+   "traversal": 13607
+  },
+  "100|table/id/flat+spread": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 597368,
+   "traversal": 13607
+  },
+  "100|table/id/reorder": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 605321,
+   "traversal": 18170
+  },
+  "100|table/id/reorder+spread": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 601724,
+   "traversal": 18170
+  },
+  "5|early/cheap/constraint": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 395377,
+   "traversal": 18170
+  },
+  "5|early/cheap/flat": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 460160,
+   "traversal": 13607
+  },
+  "5|early/cheap/reorder": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 469349,
+   "traversal": 18170
+  },
+  "5|early/clash/constraint": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 395377,
+   "traversal": 18170
+  },
+  "5|early/clash/flat": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 460160,
+   "traversal": 18170
+  },
+  "5|early/clash/reorder": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 469349,
+   "traversal": 18170
+  },
+  "5|early/id/constraint": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 395377,
+   "traversal": 18170
+  },
+  "5|early/id/constraint+spread": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 371810,
+   "traversal": 18170
+  },
+  "5|early/id/flat": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 460160,
+   "traversal": 13607
+  },
+  "5|early/id/flat+spread": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 434782,
+   "traversal": 13607
+  },
+  "5|early/id/reorder": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 469349,
+   "traversal": 18170
+  },
+  "5|early/id/reorder+spread": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 448128,
+   "traversal": 18170
+  },
+  "5|graph/cheap/constraint": {
+   "rules": 0.9875,
+   "f1": 0.9978,
+   "records": 0.9758,
+   "tracing": 1.0,
+   "claims": 0.9714,
+   "inference": 1017587,
+   "traversal": 18170
+  },
+  "5|graph/cheap/flat": {
+   "rules": 0.9219,
+   "f1": 0.9528,
+   "records": 0.8466,
+   "tracing": 1.0,
+   "claims": 0.753,
+   "inference": 1214945,
+   "traversal": 13607
+  },
+  "5|graph/cheap/reorder": {
+   "rules": 0.9187,
+   "f1": 0.9433,
+   "records": 0.825,
+   "tracing": 1.0,
+   "claims": 0.7244,
+   "inference": 1210261,
+   "traversal": 18170
+  },
+  "5|graph/clash/constraint": {
+   "rules": 0.9844,
+   "f1": 0.9957,
+   "records": 0.9712,
+   "tracing": 1.0,
+   "claims": 0.9482,
+   "inference": 1017587,
+   "traversal": 18170
+  },
+  "5|graph/clash/flat": {
+   "rules": 0.8906,
+   "f1": 0.9758,
+   "records": 0.8618,
+   "tracing": 1.0,
+   "claims": 0.7911,
+   "inference": 1214945,
+   "traversal": 18170
+  },
+  "5|graph/clash/reorder": {
+   "rules": 0.8812,
+   "f1": 0.9667,
+   "records": 0.8397,
+   "tracing": 1.0,
+   "claims": 0.7554,
+   "inference": 1210261,
+   "traversal": 18170
+  },
+  "5|graph/id/constraint": {
+   "rules": 0.9781,
+   "f1": 0.9892,
+   "records": 0.9671,
+   "tracing": 1.0,
+   "claims": 0.9387,
+   "inference": 1017587,
+   "traversal": 18170
+  },
+  "5|graph/id/constraint+spread": {
+   "rules": 0.9781,
+   "f1": 0.9892,
+   "records": 0.9794,
+   "tracing": 1.0,
+   "claims": 0.953,
+   "inference": 998574,
+   "traversal": 18170
+  },
+  "5|graph/id/flat": {
+   "rules": 0.8812,
+   "f1": 0.9287,
+   "records": 0.8492,
+   "tracing": 1.0,
+   "claims": 0.7583,
+   "inference": 1214945,
+   "traversal": 13607
+  },
+  "5|graph/id/flat+spread": {
+   "rules": 0.8844,
+   "f1": 0.9361,
+   "records": 0.8618,
+   "tracing": 1.0,
+   "claims": 0.7726,
+   "inference": 1214065,
+   "traversal": 13607
+  },
+  "5|graph/id/reorder": {
+   "rules": 0.8656,
+   "f1": 0.9163,
+   "records": 0.8266,
+   "tracing": 1.0,
+   "claims": 0.7387,
+   "inference": 1210261,
+   "traversal": 18170
+  },
+  "5|graph/id/reorder+spread": {
+   "rules": 0.8656,
+   "f1": 0.9188,
+   "records": 0.8345,
+   "tracing": 1.0,
+   "claims": 0.7405,
+   "inference": 1219800,
+   "traversal": 18170
+  },
+  "5|published:graph": {
+   "rules": 0.8812,
+   "f1": 0.9287,
+   "records": 0.8492,
+   "tracing": 1.0,
+   "claims": 0.7583,
+   "inference": 1214945,
+   "traversal": 13607
+  },
+  "5|published:graph_degree": {
+   "rules": 0.8844,
+   "f1": 0.9061,
+   "records": 0.8682,
+   "tracing": 1.0,
+   "claims": 0.7893,
+   "inference": 1213172,
+   "traversal": 24104
+  },
+  "5|published:rhizome": {
+   "rules": 0.8938,
+   "f1": 0.9457,
+   "records": 0.888,
+   "tracing": 1.0,
+   "claims": 0.8214,
+   "inference": 1198722,
+   "traversal": 24104
+  },
+  "5|published:rhizome_shuffled": {
+   "rules": 0.9031,
+   "f1": 0.9287,
+   "records": 0.8916,
+   "tracing": 1.0,
+   "claims": 0.803,
+   "inference": 1203109,
+   "traversal": 24104
+  },
+  "5|published:symbolic": {
+   "rules": 0.9125,
+   "f1": 0.9433,
+   "records": 0.8977,
+   "tracing": 1.0,
+   "claims": 0.8625,
+   "inference": 1077031,
+   "traversal": 11627
+  },
+  "5|published:table": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 603672,
+   "traversal": 13607
+  },
+  "5|table/cheap/constraint": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 534062,
+   "traversal": 18170
+  },
+  "5|table/cheap/flat": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 603672,
+   "traversal": 13607
+  },
+  "5|table/cheap/reorder": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 605321,
+   "traversal": 18170
+  },
+  "5|table/clash/constraint": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 534062,
+   "traversal": 18170
+  },
+  "5|table/clash/flat": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 603672,
+   "traversal": 18170
+  },
+  "5|table/clash/reorder": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 605321,
+   "traversal": 18170
+  },
+  "5|table/id/constraint": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 534062,
+   "traversal": 18170
+  },
+  "5|table/id/constraint+spread": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 526132,
+   "traversal": 18170
+  },
+  "5|table/id/flat": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 603672,
+   "traversal": 13607
+  },
+  "5|table/id/flat+spread": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 597368,
+   "traversal": 13607
+  },
+  "5|table/id/reorder": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 605321,
+   "traversal": 18170
+  },
+  "5|table/id/reorder+spread": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 601724,
+   "traversal": 18170
+  },
+  "2|early/cheap/constraint": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 395377,
+   "traversal": 18170
+  },
+  "2|early/cheap/flat": {
+   "rules": 0.9844,
+   "f1": 0.9913,
+   "records": 0.9627,
+   "tracing": 1.0,
+   "claims": 0.9232,
+   "inference": 457144,
+   "traversal": 13607
+  },
+  "2|early/cheap/reorder": {
+   "rules": 0.9844,
+   "f1": 0.9935,
+   "records": 0.9635,
+   "tracing": 1.0,
+   "claims": 0.9244,
+   "inference": 464699,
+   "traversal": 18170
+  },
+  "2|early/clash/constraint": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 395377,
+   "traversal": 18170
+  },
+  "2|early/clash/flat": {
+   "rules": 0.9844,
+   "f1": 0.9913,
+   "records": 0.9805,
+   "tracing": 1.0,
+   "claims": 0.9536,
+   "inference": 457144,
+   "traversal": 18170
+  },
+  "2|early/clash/reorder": {
+   "rules": 0.9781,
+   "f1": 0.9913,
+   "records": 0.9764,
+   "tracing": 1.0,
+   "claims": 0.95,
+   "inference": 464699,
+   "traversal": 18170
+  },
+  "2|early/id/constraint": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 395377,
+   "traversal": 18170
+  },
+  "2|early/id/constraint+spread": {
+   "rules": 1.0,
+   "f1": 1.0,
+   "records": 1.0,
+   "tracing": 1.0,
+   "claims": 1.0,
+   "inference": 371810,
+   "traversal": 18170
+  },
+  "2|early/id/flat": {
+   "rules": 0.9781,
+   "f1": 0.9847,
+   "records": 0.9766,
+   "tracing": 1.0,
+   "claims": 0.953,
+   "inference": 457144,
+   "traversal": 13607
+  },
+  "2|early/id/flat+spread": {
+   "rules": 0.9969,
+   "f1": 0.9957,
+   "records": 0.9979,
+   "tracing": 1.0,
+   "claims": 0.9935,
+   "inference": 434624,
+   "traversal": 13607
+  },
+  "2|early/id/reorder": {
+   "rules": 0.9781,
+   "f1": 0.987,
+   "records": 0.9748,
+   "tracing": 1.0,
+   "claims": 0.9494,
+   "inference": 464699,
+   "traversal": 18170
+  },
+  "2|early/id/reorder+spread": {
+   "rules": 0.9938,
+   "f1": 0.9935,
+   "records": 0.9913,
+   "tracing": 1.0,
+   "claims": 0.9851,
+   "inference": 447480,
+   "traversal": 18170
+  },
+  "2|graph/cheap/constraint": {
+   "rules": 0.5656,
+   "f1": 0.7573,
+   "records": 0.4412,
+   "tracing": 1.0,
+   "claims": 0.2786,
+   "inference": 504224,
+   "traversal": 18170
+  },
+  "2|graph/cheap/flat": {
+   "rules": 0.4531,
+   "f1": 0.6254,
+   "records": 0.3299,
+   "tracing": 1.0,
+   "claims": 0.1982,
+   "inference": 504224,
+   "traversal": 13607
+  },
+  "2|graph/cheap/reorder": {
+   "rules": 0.4406,
+   "f1": 0.6172,
+   "records": 0.3214,
+   "tracing": 1.0,
+   "claims": 0.1946,
+   "inference": 504224,
+   "traversal": 18170
+  },
+  "2|graph/clash/constraint": {
+   "rules": 0.5719,
+   "f1": 0.8744,
+   "records": 0.5414,
+   "tracing": 1.0,
+   "claims": 0.419,
+   "inference": 504224,
+   "traversal": 18170
+  },
+  "2|graph/clash/flat": {
+   "rules": 0.3531,
+   "f1": 0.6799,
+   "records": 0.3181,
+   "tracing": 1.0,
+   "claims": 0.2327,
+   "inference": 504224,
+   "traversal": 18170
+  },
+  "2|graph/clash/reorder": {
+   "rules": 0.3688,
+   "f1": 0.6873,
+   "records": 0.324,
+   "tracing": 1.0,
+   "claims": 0.2286,
+   "inference": 504224,
+   "traversal": 18170
+  },
+  "2|graph/id/constraint": {
+   "rules": 0.4656,
+   "f1": 0.6609,
+   "records": 0.4234,
+   "tracing": 1.0,
+   "claims": 0.2774,
+   "inference": 504224,
+   "traversal": 18170
+  },
+  "2|graph/id/constraint+spread": {
+   "rules": 0.4969,
+   "f1": 0.6724,
+   "records": 0.4468,
+   "tracing": 1.0,
+   "claims": 0.297,
+   "inference": 504224,
+   "traversal": 18170
+  },
+  "2|graph/id/flat": {
+   "rules": 0.3688,
+   "f1": 0.5159,
+   "records": 0.3299,
+   "tracing": 1.0,
+   "claims": 0.1982,
+   "inference": 504224,
+   "traversal": 13607
+  },
+  "2|graph/id/flat+spread": {
+   "rules": 0.3688,
+   "f1": 0.5253,
+   "records": 0.3358,
+   "tracing": 1.0,
+   "claims": 0.2018,
+   "inference": 504224,
+   "traversal": 13607
+  },
+  "2|graph/id/reorder": {
+   "rules": 0.3656,
+   "f1": 0.5064,
+   "records": 0.323,
+   "tracing": 1.0,
+   "claims": 0.1881,
+   "inference": 504224,
+   "traversal": 18170
+  },
+  "2|graph/id/reorder+spread": {
+   "rules": 0.3625,
+   "f1": 0.5016,
+   "records": 0.3181,
+   "tracing": 1.0,
+   "claims": 0.1845,
+   "inference": 504224,
+   "traversal": 18170
+  },
+  "2|published:graph": {
+   "rules": 0.3688,
+   "f1": 0.5159,
+   "records": 0.3299,
+   "tracing": 1.0,
+   "claims": 0.1982,
+   "inference": 504224,
+   "traversal": 13607
+  },
+  "2|published:graph_degree": {
+   "rules": 0.3344,
+   "f1": 0.3986,
+   "records": 0.3505,
+   "tracing": 1.0,
+   "claims": 0.1952,
+   "inference": 504224,
+   "traversal": 24104
+  },
+  "2|published:rhizome": {
+   "rules": 0.3688,
+   "f1": 0.609,
+   "records": 0.3641,
+   "tracing": 1.0,
+   "claims": 0.2464,
+   "inference": 504224,
+   "traversal": 24104
+  },
+  "2|published:rhizome_shuffled": {
+   "rules": 0.3531,
+   "f1": 0.431,
+   "records": 0.3533,
+   "tracing": 1.0,
+   "claims": 0.2065,
+   "inference": 504224,
+   "traversal": 24104
+  },
+  "2|published:symbolic": {
+   "rules": 0.4656,
+   "f1": 0.6006,
+   "records": 0.4214,
+   "tracing": 1.0,
+   "claims": 0.2899,
+   "inference": 501850,
+   "traversal": 11627
+  },
+  "2|published:table": {
+   "rules": 0.7969,
+   "f1": 0.8717,
+   "records": 0.7572,
+   "tracing": 1.0,
+   "claims": 0.5988,
+   "inference": 503793,
+   "traversal": 13607
+  },
+  "2|table/cheap/constraint": {
+   "rules": 0.9281,
+   "f1": 0.9598,
+   "records": 0.878,
+   "tracing": 1.0,
+   "claims": 0.7827,
+   "inference": 495083,
+   "traversal": 18170
+  },
+  "2|table/cheap/flat": {
+   "rules": 0.8562,
+   "f1": 0.9213,
+   "records": 0.7641,
+   "tracing": 1.0,
+   "claims": 0.6185,
+   "inference": 503793,
+   "traversal": 13607
+  },
+  "2|table/cheap/reorder": {
+   "rules": 0.85,
+   "f1": 0.9213,
+   "records": 0.7721,
+   "tracing": 1.0,
+   "claims": 0.622,
+   "inference": 503320,
+   "traversal": 18170
+  },
+  "2|table/clash/constraint": {
+   "rules": 0.9156,
+   "f1": 0.9825,
+   "records": 0.8913,
+   "tracing": 1.0,
+   "claims": 0.8179,
+   "inference": 495083,
+   "traversal": 18170
+  },
+  "2|table/clash/flat": {
+   "rules": 0.7937,
+   "f1": 0.9457,
+   "records": 0.7667,
+   "tracing": 1.0,
+   "claims": 0.6393,
+   "inference": 503793,
+   "traversal": 18170
+  },
+  "2|table/clash/reorder": {
+   "rules": 0.7875,
+   "f1": 0.9409,
+   "records": 0.7621,
+   "tracing": 1.0,
+   "claims": 0.6411,
+   "inference": 503320,
+   "traversal": 18170
+  },
+  "2|table/id/constraint": {
+   "rules": 0.9,
+   "f1": 0.9433,
+   "records": 0.8772,
+   "tracing": 1.0,
+   "claims": 0.781,
+   "inference": 495083,
+   "traversal": 18170
+  },
+  "2|table/id/constraint+spread": {
+   "rules": 0.9094,
+   "f1": 0.9528,
+   "records": 0.8872,
+   "tracing": 1.0,
+   "claims": 0.7946,
+   "inference": 491875,
+   "traversal": 18170
+  },
+  "2|table/id/flat": {
+   "rules": 0.7969,
+   "f1": 0.8717,
+   "records": 0.7572,
+   "tracing": 1.0,
+   "claims": 0.5988,
+   "inference": 503793,
+   "traversal": 13607
+  },
+  "2|table/id/flat+spread": {
+   "rules": 0.8156,
+   "f1": 0.8878,
+   "records": 0.7788,
+   "tracing": 1.0,
+   "claims": 0.6161,
+   "inference": 503706,
+   "traversal": 13607
+  },
+  "2|table/id/reorder": {
+   "rules": 0.8,
+   "f1": 0.8717,
+   "records": 0.7544,
+   "tracing": 1.0,
+   "claims": 0.5881,
+   "inference": 503320,
+   "traversal": 18170
+  },
+  "2|table/id/reorder+spread": {
+   "rules": 0.8063,
+   "f1": 0.8852,
+   "records": 0.7698,
+   "tracing": 1.0,
+   "claims": 0.6083,
+   "inference": 503303,
+   "traversal": 18170
+  },
+  "1|early/cheap/constraint": {
+   "rules": 0.6656,
+   "f1": 0.8203,
+   "records": 0.5483,
+   "tracing": 1.0,
+   "claims": 0.3679,
+   "inference": 252102,
+   "traversal": 18170
+  },
+  "1|early/cheap/flat": {
+   "rules": 0.575,
+   "f1": 0.7507,
+   "records": 0.4473,
+   "tracing": 1.0,
+   "claims": 0.2887,
+   "inference": 252102,
+   "traversal": 13607
+  },
+  "1|early/cheap/reorder": {
+   "rules": 0.5687,
+   "f1": 0.7439,
+   "records": 0.4345,
+   "tracing": 1.0,
+   "claims": 0.2774,
+   "inference": 252102,
+   "traversal": 18170
+  },
+  "1|early/clash/constraint": {
+   "rules": 0.6719,
+   "f1": 0.9163,
+   "records": 0.6339,
+   "tracing": 1.0,
+   "claims": 0.4982,
+   "inference": 252102,
+   "traversal": 18170
+  },
+  "1|early/clash/flat": {
+   "rules": 0.5219,
+   "f1": 0.8321,
+   "records": 0.4954,
+   "tracing": 1.0,
+   "claims": 0.378,
+   "inference": 252102,
+   "traversal": 18170
+  },
+  "1|early/clash/reorder": {
+   "rules": 0.5094,
+   "f1": 0.8173,
+   "records": 0.4815,
+   "tracing": 1.0,
+   "claims": 0.3643,
+   "inference": 252102,
+   "traversal": 18170
+  },
+  "1|early/id/constraint": {
+   "rules": 0.5969,
+   "f1": 0.7606,
+   "records": 0.5622,
+   "tracing": 1.0,
+   "claims": 0.4042,
+   "inference": 252102,
+   "traversal": 18170
+  },
+  "1|early/id/constraint+spread": {
+   "rules": 0.6438,
+   "f1": 0.7927,
+   "records": 0.6038,
+   "tracing": 1.0,
+   "claims": 0.4506,
+   "inference": 252102,
+   "traversal": 18170
+  },
+  "1|early/id/flat": {
+   "rules": 0.5031,
+   "f1": 0.6532,
+   "records": 0.4658,
+   "tracing": 1.0,
+   "claims": 0.3042,
+   "inference": 252102,
+   "traversal": 13607
+  },
+  "1|early/id/flat+spread": {
+   "rules": 0.5312,
+   "f1": 0.6799,
+   "records": 0.5062,
+   "tracing": 1.0,
+   "claims": 0.3506,
+   "inference": 252102,
+   "traversal": 13607
+  },
+  "1|early/id/reorder": {
+   "rules": 0.5031,
+   "f1": 0.6374,
+   "records": 0.4615,
+   "tracing": 1.0,
+   "claims": 0.3018,
+   "inference": 252102,
+   "traversal": 18170
+  },
+  "1|early/id/reorder+spread": {
+   "rules": 0.5188,
+   "f1": 0.6609,
+   "records": 0.4931,
+   "tracing": 1.0,
+   "claims": 0.3357,
+   "inference": 252102,
+   "traversal": 18170
+  },
+  "1|graph/cheap/constraint": {
+   "rules": 0.35,
+   "f1": 0.53,
+   "records": 0.2372,
+   "tracing": 1.0,
+   "claims": 0.1399,
+   "inference": 252102,
+   "traversal": 18170
+  },
+  "1|graph/cheap/flat": {
+   "rules": 0.2562,
+   "f1": 0.4041,
+   "records": 0.168,
+   "tracing": 1.0,
+   "claims": 0.0982,
+   "inference": 252102,
+   "traversal": 13607
+  },
+  "1|graph/cheap/reorder": {
+   "rules": 0.2437,
+   "f1": 0.3649,
+   "records": 0.156,
+   "tracing": 1.0,
+   "claims": 0.0833,
+   "inference": 252102,
+   "traversal": 18170
+  },
+  "1|graph/clash/constraint": {
+   "rules": 0.3438,
+   "f1": 0.6799,
+   "records": 0.3199,
+   "tracing": 1.0,
+   "claims": 0.2143,
+   "inference": 252102,
+   "traversal": 18170
+  },
+  "1|graph/clash/flat": {
+   "rules": 0.1812,
+   "f1": 0.3819,
+   "records": 0.1475,
+   "tracing": 1.0,
+   "claims": 0.1,
+   "inference": 252102,
+   "traversal": 18170
+  },
+  "1|graph/clash/reorder": {
+   "rules": 0.1906,
+   "f1": 0.3986,
+   "records": 0.1539,
+   "tracing": 1.0,
+   "claims": 0.1065,
+   "inference": 252102,
+   "traversal": 18170
+  },
+  "1|graph/id/constraint": {
+   "rules": 0.2469,
+   "f1": 0.3875,
+   "records": 0.2038,
+   "tracing": 1.0,
+   "claims": 0.1214,
+   "inference": 252102,
+   "traversal": 18170
+  },
+  "1|graph/id/constraint+spread": {
+   "rules": 0.2531,
+   "f1": 0.3986,
+   "records": 0.2109,
+   "tracing": 1.0,
+   "claims": 0.1202,
+   "inference": 252102,
+   "traversal": 18170
+  },
+  "1|graph/id/flat": {
+   "rules": 0.1969,
+   "f1": 0.2547,
+   "records": 0.1367,
+   "tracing": 1.0,
+   "claims": 0.0827,
+   "inference": 252102,
+   "traversal": 13607
+  },
+  "1|graph/id/flat+spread": {
+   "rules": 0.1938,
+   "f1": 0.2612,
+   "records": 0.1418,
+   "tracing": 1.0,
+   "claims": 0.0833,
+   "inference": 252102,
+   "traversal": 13607
+  },
+  "1|graph/id/reorder": {
+   "rules": 0.1875,
+   "f1": 0.2348,
+   "records": 0.1318,
+   "tracing": 1.0,
+   "claims": 0.0744,
+   "inference": 252102,
+   "traversal": 18170
+  },
+  "1|graph/id/reorder+spread": {
+   "rules": 0.1906,
+   "f1": 0.2481,
+   "records": 0.1398,
+   "tracing": 1.0,
+   "claims": 0.075,
+   "inference": 252102,
+   "traversal": 18170
+  },
+  "1|published:graph": {
+   "rules": 0.1969,
+   "f1": 0.2547,
+   "records": 0.1367,
+   "tracing": 1.0,
+   "claims": 0.0827,
+   "inference": 252102,
+   "traversal": 13607
+  },
+  "1|published:graph_degree": {
+   "rules": 0.1719,
+   "f1": 0.2077,
+   "records": 0.1521,
+   "tracing": 1.0,
+   "claims": 0.0821,
+   "inference": 252102,
+   "traversal": 24104
+  },
+  "1|published:rhizome": {
+   "rules": 0.1969,
+   "f1": 0.3649,
+   "records": 0.1683,
+   "tracing": 1.0,
+   "claims": 0.1149,
+   "inference": 252102,
+   "traversal": 24104
+  },
+  "1|published:rhizome_shuffled": {
+   "rules": 0.1938,
+   "f1": 0.2281,
+   "records": 0.1534,
+   "tracing": 1.0,
+   "claims": 0.0929,
+   "inference": 252102,
+   "traversal": 24104
+  },
+  "1|published:symbolic": {
+   "rules": 0.25,
+   "f1": 0.3297,
+   "records": 0.2043,
+   "tracing": 1.0,
+   "claims": 0.1185,
+   "inference": 252102,
+   "traversal": 11627
+  },
+  "1|published:table": {
+   "rules": 0.4,
+   "f1": 0.5437,
+   "records": 0.3587,
+   "tracing": 1.0,
+   "claims": 0.2113,
+   "inference": 252102,
+   "traversal": 13607
+  },
+  "1|table/cheap/constraint": {
+   "rules": 0.5312,
+   "f1": 0.7302,
+   "records": 0.4101,
+   "tracing": 1.0,
+   "claims": 0.2512,
+   "inference": 252102,
+   "traversal": 18170
+  },
+  "1|table/cheap/flat": {
+   "rules": 0.4906,
+   "f1": 0.6836,
+   "records": 0.3582,
+   "tracing": 1.0,
+   "claims": 0.2161,
+   "inference": 252102,
+   "traversal": 13607
+  },
+  "1|table/cheap/reorder": {
+   "rules": 0.4813,
+   "f1": 0.6761,
+   "records": 0.3523,
+   "tracing": 1.0,
+   "claims": 0.2113,
+   "inference": 252102,
+   "traversal": 18170
+  },
+  "1|table/clash/constraint": {
+   "rules": 0.4875,
+   "f1": 0.8173,
+   "records": 0.4602,
+   "tracing": 1.0,
+   "claims": 0.344,
+   "inference": 252102,
+   "traversal": 18170
+  },
+  "1|table/clash/flat": {
+   "rules": 0.3719,
+   "f1": 0.7268,
+   "records": 0.3584,
+   "tracing": 1.0,
+   "claims": 0.2655,
+   "inference": 252102,
+   "traversal": 18170
+  },
+  "1|table/clash/reorder": {
+   "rules": 0.3812,
+   "f1": 0.7371,
+   "records": 0.3641,
+   "tracing": 1.0,
+   "claims": 0.278,
+   "inference": 252102,
+   "traversal": 18170
+  },
+  "1|table/id/constraint": {
+   "rules": 0.4562,
+   "f1": 0.6006,
+   "records": 0.4031,
+   "tracing": 1.0,
+   "claims": 0.256,
+   "inference": 252102,
+   "traversal": 18170
+  },
+  "1|table/id/constraint+spread": {
+   "rules": 0.4656,
+   "f1": 0.6006,
+   "records": 0.4044,
+   "tracing": 1.0,
+   "claims": 0.256,
+   "inference": 252102,
+   "traversal": 18170
+  },
+  "1|table/id/flat": {
+   "rules": 0.4,
+   "f1": 0.5437,
+   "records": 0.3587,
+   "tracing": 1.0,
+   "claims": 0.2113,
+   "inference": 252102,
+   "traversal": 13607
+  },
+  "1|table/id/flat+spread": {
+   "rules": 0.4,
+   "f1": 0.5483,
+   "records": 0.3631,
+   "tracing": 1.0,
+   "claims": 0.2238,
+   "inference": 252102,
+   "traversal": 13607
+  },
+  "1|table/id/reorder": {
+   "rules": 0.3937,
+   "f1": 0.5483,
+   "records": 0.3566,
+   "tracing": 1.0,
+   "claims": 0.2143,
+   "inference": 252102,
+   "traversal": 18170
+  },
+  "1|table/id/reorder+spread": {
+   "rules": 0.4,
+   "f1": 0.5573,
+   "records": 0.3674,
+   "tracing": 1.0,
+   "claims": 0.2327,
+   "inference": 252102,
+   "traversal": 18170
+  }
+ },
+ "laws by minimum loss": {
+  "0": 167,
+  "1": 131,
+  "2": 22
+ },
+ "study b": {
+  "0": {
+   "recompute": {
+    "stream": 4659212,
+    "stream and audit": 8405015,
+    "peak cells, largest law": 0
+   },
+   "live": {
+    "stream": 456728,
+    "stream and audit": 4202531,
+    "peak cells, largest law": 1845
+   },
+   "view": {
+    "stream": 1207080,
+    "stream and audit": 1207080,
+    "peak cells, largest law": 6156
+   },
+   "ledger": {
+    "stream": 456728,
+    "stream and audit": 549854,
+    "peak cells, largest law": 3133
+   }
+  },
+  "10": {
+   "recompute": {
+    "stream": 4998366,
+    "stream and audit": 8095536,
+    "peak cells, largest law": 0
+   },
+   "live": {
+    "stream": 873239,
+    "stream and audit": 3970409,
+    "peak cells, largest law": 2040
+   },
+   "view": {
+    "stream": 1207080,
+    "stream and audit": 1207080,
+    "peak cells, largest law": 6156
+   },
+   "ledger": {
+    "stream": 509256,
+    "stream and audit": 592921,
+    "peak cells, largest law": 2903
+   }
+  },
+  "30": {
+   "recompute": {
+    "stream": 5639910,
+    "stream and audit": 7707260,
+    "peak cells, largest law": 0
+   },
+   "live": {
+    "stream": 1627866,
+    "stream and audit": 3695216,
+    "peak cells, largest law": 1708
+   },
+   "view": {
+    "stream": 1207080,
+    "stream and audit": 1207080,
+    "peak cells, largest law": 5814
+   },
+   "ledger": {
+    "stream": 623258,
+    "stream and audit": 687786,
+    "peak cells, largest law": 2756
+   }
+  }
+ },
+ "revision": {
+  "0": {
+   "audits": 3892,
+   "events": 3892,
+   "load_bearing": 386,
+   "reopened": 0,
+   "resurrecting": 0,
+   "retractions": 0
+  },
+  "10": {
+   "audits": 3587,
+   "events": 4197,
+   "load_bearing": 316,
+   "reopened": 19,
+   "resurrecting": 185,
+   "retractions": 305
+  },
+  "30": {
+   "audits": 3012,
+   "events": 4772,
+   "load_bearing": 285,
+   "reopened": 35,
+   "resurrecting": 648,
+   "retractions": 880
+  }
+ },
+ "study c": {
+  "0": {
+   "events": 2932,
+   "flat_right_while_silent": 1584,
+   "flat_wrong": 794,
+   "plural_silent": 2378,
+   "plural_wrong": 0,
+   "flat_wrong share": 0.2708,
+   "plural_silent share": 0.8111,
+   "flat_right_while_silent share": 0.5402,
+   "flat right, given silence": 0.6661
+  },
+  "10": {
+   "events": 3199,
+   "flat_right_while_silent": 1875,
+   "flat_wrong": 840,
+   "plural_silent": 2715,
+   "plural_wrong": 0,
+   "flat_wrong share": 0.2626,
+   "plural_silent share": 0.8487,
+   "flat_right_while_silent share": 0.5861,
+   "flat right, given silence": 0.6906
+  },
+  "30": {
+   "events": 3664,
+   "flat_right_while_silent": 2120,
+   "flat_wrong": 1185,
+   "plural_silent": 3305,
+   "plural_wrong": 0,
+   "flat_wrong share": 0.3234,
+   "plural_silent share": 0.902,
+   "flat_right_while_silent share": 0.5786,
+   "flat right, given silence": 0.6415
+  }
+ },
+ "cpu ms": {
+  "a|early/id/constraint": 746.1,
+  "a|early/id/constraint+spread": 709.0,
+  "a|early/id/flat": 836.6,
+  "a|early/id/flat+spread": 782.0,
+  "a|early/id/reorder": 828.5,
+  "a|early/id/reorder+spread": 814.4,
+  "a|graph/id/constraint": 544.2,
+  "a|graph/id/constraint+spread": 553.4,
+  "a|graph/id/flat": 706.8,
+  "a|graph/id/flat+spread": 714.7,
+  "a|graph/id/reorder": 714.1,
+  "a|graph/id/reorder+spread": 720.6,
+  "a|table/id/constraint": 734.0,
+  "a|table/id/constraint+spread": 752.0,
+  "a|table/id/flat": 821.5,
+  "a|table/id/flat+spread": 805.8,
+  "a|table/id/reorder": 814.7,
+  "a|table/id/reorder+spread": 816.1,
+  "b-without-reports|ledger": 1291.9,
+  "b-without-reports|live": 5372.7,
+  "b-without-reports|recompute": 10637.9,
+  "b-without-reports|view": 2373.2,
+  "b|ledger": 6208.9,
+  "b|live": 10138.4,
+  "b|recompute": 15750.5,
+  "b|view": 7292.0
+ }
+}
