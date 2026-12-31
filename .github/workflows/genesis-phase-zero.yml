@@ -1,0 +1,57 @@
+name: Genesis Phase Zero
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "research/genesis/**"
+      - ".github/workflows/genesis-phase-zero.yml"
+  pull_request:
+    paths:
+      - "research/genesis/**"
+      - ".github/workflows/genesis-phase-zero.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    defaults:
+      run:
+        working-directory: research/genesis/phase_zero
+    env:
+      GENESIS_REQUIRE_ISOLATION: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      # Ubuntu 24.04 blocks unprivileged user namespaces by default. The sandbox needs them.
+      - name: Allow user namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      # No install step: the harness and its tests use only the standard library.
+      - name: Tests, including sandbox attacks
+        run: python -m unittest discover -s tests -t . -v
+
+      - name: Check that deliberate breakage is caught
+        run: python -m tests.mutants
+
+      - name: Offline benchmark on the public dev seed
+        run: |
+          unshare -rn python -m genesis.benchmark --dev-seed 1 \
+            --out "$RUNNER_TEMP/genesis" --private-dir "$RUNNER_TEMP/genesis-private"

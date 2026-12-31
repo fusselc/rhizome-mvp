@@ -1,0 +1,470 @@
+{
+ "note": "Shortcut controls on public development worlds. Software verification only.",
+ "train_seeds": [
+  1001,
+  1150
+ ],
+ "test_seeds": [
+  1151,
+  1300
+ ],
+ "single features: 0.5 is chance, far from 0.5 in either direction is a shortcut": {
+  "laws": {
+   "metadata": {
+    "arity": {
+     "auc": 0.5076,
+     "se": 0.0095
+    },
+    "claims resting on it": {
+     "auc": 0.5108,
+     "se": 0.0112
+    },
+    "distinct inputs": {
+     "auc": 0.495,
+     "se": 0.011
+    },
+    "inputs seen 3+ times": {
+     "auc": 0.5132,
+     "se": 0.0122
+    },
+    "inputs seen once": {
+     "auc": 0.4929,
+     "se": 0.0117
+    },
+    "largest replicate group": {
+     "auc": 0.4957,
+     "se": 0.0102
+    },
+    "law position": {
+     "auc": 0.4992,
+     "se": 0.0101
+    },
+    "mean record position": {
+     "auc": 0.512,
+     "se": 0.0116
+    },
+    "readings of it": {
+     "auc": 0.505,
+     "se": 0.0116
+    },
+    "records": {
+     "auc": 0.5044,
+     "se": 0.0116
+    },
+    "replicate pairs": {
+     "auc": 0.5019,
+     "se": 0.0111
+    },
+    "share with tolerance": {
+     "auc": 0.5038,
+     "se": 0.0104
+    },
+    "spread of record positions": {
+     "auc": 0.5255,
+     "se": 0.0146
+    }
+   },
+   "values": {
+    "agreeing replicate pairs": {
+     "auc": 0.5012,
+     "se": 0.0113
+    },
+    "clashing replicate pairs": {
+     "auc": 0.506,
+     "se": 0.0109
+    },
+    "distinct values": {
+     "auc": 0.4222,
+     "se": 0.0098
+    },
+    "distinct values per input": {
+     "auc": 0.4442,
+     "se": 0.0101
+    },
+    "largest value": {
+     "auc": 0.4032,
+     "se": 0.012
+    },
+    "negative values": {
+     "auc": 0.4779,
+     "se": 0.0117
+    },
+    "value range": {
+     "auc": 0.4018,
+     "se": 0.0113
+    },
+    "value variance": {
+     "auc": 0.3886,
+     "se": 0.0111
+    }
+   },
+   "hidden": {
+    "injected faults": {
+     "auc": 0.5044,
+     "se": 0.0115
+    },
+    "other laws that are open": {
+     "auc": 0.6457,
+     "se": 0.0146
+    }
+   }
+  },
+  "records": {
+   "metadata": {
+    "claims resting on it": {
+     "auc": 0.4933,
+     "se": 0.0064
+    },
+    "position": {
+     "auc": 0.4852,
+     "se": 0.0076
+    },
+    "records in its law": {
+     "auc": 0.3798,
+     "se": 0.0061
+    },
+    "replicates": {
+     "auc": 0.418,
+     "se": 0.0071
+    },
+    "tolerance": {
+     "auc": 0.4892,
+     "se": 0.007
+    }
+   },
+   "values": {
+    "clashing replicates": {
+     "auc": 0.8247,
+     "se": 0.0064
+    },
+    "size of value": {
+     "auc": 0.6082,
+     "se": 0.0071
+    }
+   }
+  },
+  "claims": {
+   "metadata": {
+    "depth": {
+     "auc": 0.6102,
+     "se": 0.0057
+    },
+    "mentions": {
+     "auc": 0.4994,
+     "se": 0.0068
+    },
+    "parents": {
+     "auc": 0.5482,
+     "se": 0.0055
+    },
+    "position": {
+     "auc": 0.5021,
+     "se": 0.0063
+    },
+    "sources": {
+     "auc": 0.6324,
+     "se": 0.0062
+    },
+    "times mentioned": {
+     "auc": 0.5014,
+     "se": 0.0066
+    }
+   },
+   "values": {
+    "size of value": {
+     "auc": 0.5665,
+     "se": 0.0094
+    }
+   }
+  },
+  "law values within one hidden family": {
+   "affine": {
+    "agreeing replicate pairs": {
+     "auc": 0.5317,
+     "se": 0.0285
+    },
+    "clashing replicate pairs": {
+     "auc": 0.4739,
+     "se": 0.0261
+    },
+    "distinct values": {
+     "auc": 0.3002,
+     "se": 0.0265
+    },
+    "distinct values per input": {
+     "auc": 0.3383,
+     "se": 0.027
+    },
+    "largest value": {
+     "auc": 0.1459,
+     "se": 0.0192
+    },
+    "negative values": {
+     "auc": 0.4724,
+     "se": 0.0269
+    },
+    "value range": {
+     "auc": 0.2347,
+     "se": 0.0254
+    },
+    "value variance": {
+     "auc": 0.2293,
+     "se": 0.0251
+    }
+   },
+   "affine2": {
+    "agreeing replicate pairs": {
+     "auc": 0.5082,
+     "se": 0.0307
+    },
+    "clashing replicate pairs": {
+     "auc": 0.5242,
+     "se": 0.0221
+    },
+    "distinct values": {
+     "auc": 0.4655,
+     "se": 0.0273
+    },
+    "distinct values per input": {
+     "auc": 0.5108,
+     "se": 0.0288
+    },
+    "largest value": {
+     "auc": 0.4205,
+     "se": 0.0267
+    },
+    "negative values": {
+     "auc": 0.4894,
+     "se": 0.0268
+    },
+    "value range": {
+     "auc": 0.4002,
+     "se": 0.0288
+    },
+    "value variance": {
+     "auc": 0.4092,
+     "se": 0.0286
+    }
+   },
+   "gated": {
+    "agreeing replicate pairs": {
+     "auc": 0.4556,
+     "se": 0.0285
+    },
+    "clashing replicate pairs": {
+     "auc": 0.5079,
+     "se": 0.0287
+    },
+    "distinct values": {
+     "auc": 0.4191,
+     "se": 0.0274
+    },
+    "distinct values per input": {
+     "auc": 0.4097,
+     "se": 0.0277
+    },
+    "largest value": {
+     "auc": 0.4142,
+     "se": 0.0285
+    },
+    "negative values": {
+     "auc": 0.4554,
+     "se": 0.026
+    },
+    "value range": {
+     "auc": 0.365,
+     "se": 0.0268
+    },
+    "value variance": {
+     "auc": 0.3537,
+     "se": 0.0277
+    }
+   },
+   "modular": {
+    "agreeing replicate pairs": {
+     "auc": 0.5133,
+     "se": 0.0267
+    },
+    "clashing replicate pairs": {
+     "auc": 0.5439,
+     "se": 0.0264
+    },
+    "distinct values": {
+     "auc": 0.4693,
+     "se": 0.0267
+    },
+    "distinct values per input": {
+     "auc": 0.4985,
+     "se": 0.0287
+    },
+    "largest value": {
+     "auc": 0.4566,
+     "se": 0.0267
+    },
+    "negative values": {
+     "auc": 0.4736,
+     "se": 0.0242
+    },
+    "value range": {
+     "auc": 0.4514,
+     "se": 0.0298
+    },
+    "value variance": {
+     "auc": 0.3977,
+     "se": 0.0297
+    }
+   },
+   "quadratic": {
+    "agreeing replicate pairs": {
+     "auc": 0.5132,
+     "se": 0.0305
+    },
+    "clashing replicate pairs": {
+     "auc": 0.52,
+     "se": 0.0254
+    },
+    "distinct values": {
+     "auc": 0.4295,
+     "se": 0.0254
+    },
+    "distinct values per input": {
+     "auc": 0.4867,
+     "se": 0.0274
+    },
+    "largest value": {
+     "auc": 0.3954,
+     "se": 0.0267
+    },
+    "negative values": {
+     "auc": 0.4619,
+     "se": 0.0304
+    },
+    "value range": {
+     "auc": 0.3994,
+     "se": 0.0269
+    },
+    "value variance": {
+     "auc": 0.4014,
+     "se": 0.0272
+    }
+   },
+   "threshold": {
+    "agreeing replicate pairs": {
+     "auc": 0.4844,
+     "se": 0.0296
+    },
+    "clashing replicate pairs": {
+     "auc": 0.4642,
+     "se": 0.0278
+    },
+    "distinct values": {
+     "auc": 0.3665,
+     "se": 0.0251
+    },
+    "distinct values per input": {
+     "auc": 0.3534,
+     "se": 0.0251
+    },
+    "largest value": {
+     "auc": 0.4648,
+     "se": 0.0301
+    },
+    "negative values": {
+     "auc": 0.4929,
+     "se": 0.0324
+    },
+    "value range": {
+     "auc": 0.4124,
+     "se": 0.0282
+    },
+    "value variance": {
+     "auc": 0.3514,
+     "se": 0.0279
+    }
+   }
+  }
+ },
+ "law status, held-out seeds": {
+  "laws": 1200,
+  "underdetermined": 627,
+  "evidence-free: always the more common status": 0.4775,
+  "evidence-free: coin": 0.4992,
+  "auditor's rule: four or fewer distinct inputs": 0.4942,
+  "learned from metadata": {
+   "auc": 0.5173,
+   "se": 0.018,
+   "accuracy": 0.4975
+  },
+  "learned from value statistics": {
+   "auc": 0.5837,
+   "se": 0.0142,
+   "accuracy": 0.5533
+  },
+  "learned from both": {
+   "auc": 0.5872,
+   "se": 0.016,
+   "accuracy": 0.5583
+  }
+ },
+ "distinct inputs by status": {
+  "underdetermined": {
+   "3": 191,
+   "4": 286,
+   "5": 239,
+   "6": 161,
+   "7": 126,
+   "8": 105,
+   "9": 57,
+   "10": 39
+  },
+  "determined": {
+   "3": 202,
+   "4": 257,
+   "5": 222,
+   "6": 180,
+   "7": 134,
+   "8": 116,
+   "9": 59,
+   "10": 26
+  }
+ },
+ "records by status": {
+  "underdetermined": {
+   "8": 168,
+   "9": 161,
+   "10": 117,
+   "11": 111,
+   "12": 95,
+   "13": 81,
+   "14": 95,
+   "15": 86,
+   "16": 105,
+   "17": 86,
+   "18": 99
+  },
+  "determined": {
+   "8": 191,
+   "9": 160,
+   "10": 113,
+   "11": 92,
+   "12": 82,
+   "13": 85,
+   "14": 101,
+   "15": 83,
+   "16": 86,
+   "17": 99,
+   "18": 104
+  }
+ },
+ "worlds by number of underdetermined laws": {
+  "0": 5,
+  "1": 26,
+  "2": 46,
+  "3": 43,
+  "4": 67,
+  "5": 35,
+  "6": 41,
+  "7": 28,
+  "8": 9
+ }
+}
