@@ -22,7 +22,8 @@ git diff --exit-code -- research/astra/pilot.csv
 The summary checks the staged code digests, paired design, counts, packet
 equality, limits and ablation work. It computes the gates with unrounded
 fractions. The pilot command regenerates its small, deterministic CSV using
-exact rational probabilities for the supplied decimal weights.
+exact rational probabilities for the supplied decimal weights. The optional
+chart command `python3 -m research.astra.figure` uses Matplotlib 3.10.8.
 
 ## Reconstruct an answer or rerun all systems
 

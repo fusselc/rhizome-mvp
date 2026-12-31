@@ -229,6 +229,20 @@ def report(data):
                              for status in ("sound", "tainted", "indeterminate"))])
     table(["Policy", "Sound", "Tainted", "Indeterminate"], rows)
 
+    print("## Post hoc check for repeated input packets\n")
+    distinct = {}
+    for key in stress:
+        packet = data[key]["plan"]["packet_sha256"]
+        if packet in distinct:
+            other = distinct[packet]
+            if any(data[key][n]["answer_sha256"] != data[other][n]["answer_sha256"] for n in ALL):
+                raise ValueError(f"answers differ on identical inputs {key} {other}")
+        distinct[packet] = key
+    print(f"Each of {len(distinct)} distinct packet digests gets equal weight for this check.")
+    print("All policies produced identical answers on identical inputs. Decision rules use all 150 cases.\n")
+    table(["Policy", "All cases %", "Distinct packets %"],
+          [[n, f"{float(avg(stress, n)):.2f}", f"{float(avg(distinct.values(), n)):.2f}"] for n in POLICIES])
+
 
 if __name__ == "__main__":
     committed = Path(__file__).with_name("results")
