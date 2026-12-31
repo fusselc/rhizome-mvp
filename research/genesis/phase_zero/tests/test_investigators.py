@@ -1,13 +1,14 @@
 import copy
 import random
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from genesis.contract.answer import validate_answer
 from genesis.contract.codec import dumps
 from genesis.contract.families import enumerate_family, families_for, predict
 from genesis.evaluator.score import score
-from genesis.investigators import common, graph_core, symbolic, table
+from genesis.investigators import common, graph_core, rhizome, symbolic, table, table_conflict
 from genesis.investigators.__main__ import SYSTEMS as SOLVERS
 from genesis.investigators.common import prefixes, solve_last
 from genesis.investigators.rhizome import typed_weights
@@ -125,7 +126,7 @@ class Budget(unittest.TestCase):
 class CountersAreHonest(unittest.TestCase):
     """Counts the operations themselves and compares them with what each system reports.
 
-    This covers the six programs in this repository. It cannot show that some other
+    This covers the programs in this repository. It cannot show that some other
     program reports honestly, which is why the counters are labelled self-reported.
     """
 
@@ -143,7 +144,8 @@ class CountersAreHonest(unittest.TestCase):
         pairs = len(graph_core.replicate_edges(base))
         self.assertGreater(pairs, 0)
         # Work that is not a link read: pairs weighed, or known sources carried by symbolic.
-        other = {"table": 0, "graph": 0, "graph_degree": pairs, "rhizome": pairs, "rhizome_shuffled": pairs}
+        weighed = dict.fromkeys(("table_conflict", "graph_degree", "rhizome", "rhizome_shuffled"), pairs)
+        other = {"table": 0, "graph": 0, **weighed}
         for name in SYSTEMS:
             reads[0] = 0
             reported = SOLVERS[name](packet)["work"]["traversal"]
@@ -158,6 +160,7 @@ class CountersAreHonest(unittest.TestCase):
         packet = dev_world(1)[0]
         checks = {
             "table": [(table, "solve_last")],
+            "table_conflict": [(table, "solve_last")],  # the table's own search, imported unchanged
             "symbolic": [(symbolic, "value_range")],
             **dict.fromkeys(("graph", "graph_degree", "rhizome", "rhizome_shuffled"),
                             [(graph_core, "solve_last"), (graph_core, "agrees")]),
@@ -239,7 +242,7 @@ class MechanismIsolation(unittest.TestCase):
     def test_all_graph_systems_reach_the_same_verdicts(self):
         for n in range(1, 7):
             packet = dev_world(n)[0]
-            answers = [SOLVERS[name](packet) for name in SYSTEMS[2:]]
+            answers = [SOLVERS[name](packet) for name in ("graph", "graph_degree", "rhizome", "rhizome_shuffled")]
             for answer in answers[1:]:
                 for section in ("laws", "records"):
                     self.assertEqual(answer[section], answers[0][section])
@@ -269,6 +272,42 @@ class Fairness(unittest.TestCase):
             result = score(packet, truth, dumps(SOLVERS[name](scrambled)))
             self.assertLessEqual(result["rule_recovery"]["accuracy"]["value"], 0.25, name)
             self.assertEqual(result["conflict_detection"]["f1"]["num"], 0, name)
+
+
+class ConflictTable(unittest.TestCase):
+    """The conflict-prioritised table: what it counts as a clash, and what that costs."""
+
+    def test_clashes_by_hand(self):
+        """A clash is a gap wider than both stated tolerances together, as in rhizome.typed_weights."""
+        rows = [
+            record(1, "L01", [5], 10, 1), record(2, "L01", [5], 12, 1),  # 2 apart, 2 allowed: no clash
+            record(3, "L01", [5], 13, 0),  # 3 from R001 with 1 allowed, 1 from R002 with 1 allowed: one clash
+            record(4, "L01", [6], 40), record(5, "L02", [5], 99),  # other inputs, other law: never compared
+            record(6, "L02", [7], 1), record(7, "L02", [7], 2), record(8, "L02", [7], 2),  # two clashes, one match
+        ]  # fmt: skip
+        packet = make_packet({"L01": 1, "L02": 1}, rows, [claim(1, "reading", ["R001"], 10)])
+        meter = common.Meter(100)
+        self.assertEqual(dict(table_conflict.clash_counts(packet, meter)), {"L01": 1, "L02": 2})
+        self.assertEqual(meter.used, 3 + 3)  # one unit for each pair compared, clash or not
+        edges = graph_core.replicate_edges(packet)
+        self.assertEqual(len(edges), meter.used)
+        self.assertEqual(sum(w == rhizome.CONTESTS for w in rhizome.typed_weights(edges)), 3)
+
+    def test_pairs_beyond_the_allowance_are_not_compared(self):
+        rows = [record(i, "L01", [5], 10 * i) for i in range(1, 5)]  # six pairs, all clashing
+        packet = make_packet({"L01": 1}, rows, [claim(1, "reading", ["R001"], 10)])
+        for limit, counted in ((0, 0), (1, 1), (5, 5), (6, 6), (7, 6)):
+            meter = common.Meter(limit)
+            self.assertEqual(table_conflict.clash_counts(packet, meter)["L01"], counted)
+            self.assertEqual(meter.used, counted)
+
+    def test_it_is_built_from_the_table_and_nothing_from_the_graph(self):
+        """Read from its source: the table's search and tracer, no graph code, no weights."""
+        source = Path(table_conflict.__file__).read_text("utf-8")
+        self.assertIs(table_conflict._search, table._search)
+        self.assertIs(table_conflict._tracer, table._tracer)
+        for name in ("graph_core", "rhizome", "symbolic", "heapq", "tension"):
+            self.assertNotIn(name, source.split('"""', 2)[2], name)
 
 
 class SearchPrimitives(unittest.TestCase):

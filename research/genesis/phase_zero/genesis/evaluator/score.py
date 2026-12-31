@@ -5,12 +5,19 @@ rule alone: a system is never rewarded for guessing something the evidence canno
 and never punished for giving a different but equivalent rule.
 """
 
+import re
+
 from ..contract.answer import validate_answer
-from ..contract.codec import ContractError, loads, sha256
+from ..contract.codec import ContractError, dumps, loads, sha256
 from ..contract.families import signature
 from ..contract.packet import MAX_FAULTS, WORK_KINDS
 from ..oracle.version_space import claim_roots, disagreements
-from ..private.truth import IntegrityError, check_truth
+from ..private.config import PROFILES, make_config
+from ..private.truth import IntegrityError, check_truth, refusing
+from .regenerate import check_regeneration
+
+MODES = ("development", "confirmatory")
+COMMITMENT_REF = re.compile(r"[ -~]{1,200}\Z")  # printable ASCII, so the scores stay canonical
 
 
 def ratio(num, den):
@@ -215,19 +222,48 @@ def score(packet, truth, answer_bytes, stderr=b"", outcome="ok"):
     }
 
 
-def score_all(packet_bytes, truth_bytes, answers, commitment=None):
+def _profile_of(config):
+    """The published profile with exactly these settings, if there is one."""
+    return next((name for name in PROFILES if make_config(name) == config), "custom")
+
+
+def score_all(packet_bytes, truth_bytes, answers, commitment=None, mode="development", commitment_ref=None):
     """answers: system name -> (stdout, stderr, outcome). Pure and order-independent.
 
     Which systems must be present is checked where a run is accepted, in manifest.py.
+
+    mode "confirmatory" is refused without a commitment and a note of where it was kept,
+    and for public development seeds, whose truth anyone can rebuild. The note is recorded
+    as given. No program can check that a hash really was put out of reach beforehand:
+    that is for whoever reads the scores to establish from the place the note names.
     """
+    if mode not in MODES:
+        raise IntegrityError(f"unknown mode {mode!r}")
+    noted = isinstance(commitment_ref, str) and COMMITMENT_REF.match(commitment_ref) is not None
+    if mode == "confirmatory" and commitment is None:
+        raise IntegrityError("confirmatory mode needs the hash of the truth file, stored elsewhere before the run")
+    if mode == "confirmatory" and not noted:
+        raise IntegrityError("confirmatory mode needs a note of where that hash was kept: 1 to 200 printable characters")
+    if commitment_ref is not None and (commitment is None or not noted):
+        raise IntegrityError("a note of where the hash was kept needs the hash, and 1 to 200 printable characters")
     packet, truth = check_truth(packet_bytes, truth_bytes, commitment)
-    return {
-        "schema": "genesis.scores/2",
-        "packet_sha256": sha256(packet_bytes),
-        "truth_sha256": sha256(truth_bytes),
-        "truth_commitment": "matched" if commitment else "not supplied",
-        "systems": {name: score(packet, truth, *answers[name]) for name in sorted(answers)},
-    }
+    if mode == "confirmatory" and truth["seed"].startswith("dev:"):
+        raise IntegrityError("confirmatory mode refuses a public development seed: anyone can rebuild its truth")
+    check_regeneration(packet_bytes, truth_bytes, truth)
+    with refusing():
+        config = truth["config"]
+        return {
+            "schema": "genesis.scores/3",
+            "mode": mode,
+            "packet_sha256": sha256(packet_bytes),
+            "truth_sha256": sha256(truth_bytes),
+            "truth_commitment": "matched" if commitment is not None else "not supplied",
+            "commitment_ref": commitment_ref,
+            "truth_regeneration": "matched",
+            "config": {"profile": _profile_of(config), "sha256": sha256(dumps(config)), "settings": config},
+            "allowances": packet["limits"],
+            "systems": {name: score(packet, truth, *answers[name]) for name in sorted(answers)},
+        }
 
 
-__all__ = ["IntegrityError", "check_truth", "empty_answer", "ratio", "score", "score_all"]
+__all__ = ["IntegrityError", "MODES", "check_truth", "empty_answer", "ratio", "score", "score_all"]

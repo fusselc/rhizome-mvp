@@ -253,9 +253,11 @@ class SourceRules(unittest.TestCase):
         "investigators": {"sys", "heapq", "collections", "itertools", "contract", "investigators"},
         "oracle": {"contract", "oracle"},
         "generator": {"argparse", "functools", "hashlib", "os", "re", "secrets", "sys", "pathlib", "contract", "oracle", "generator", "private"},
-        "private": {"re", "contract", "oracle", "private"},
+        "private": {"contextlib", "re", "contract", "oracle", "private"},
+        # The evaluator may run the generator, to rebuild a world from the seed in its truth file.
         "evaluator": {
-            "argparse", "platform", "re", "sys", "pathlib", "contract", "oracle", "evaluator", "private", "runner",
+            "argparse", "functools", "platform", "re", "shutil", "sys", "pathlib",
+            "contract", "oracle", "evaluator", "generator", "private", "runner",
         },
         "runner": {
             "argparse", "json", "os", "subprocess", "sys", "tempfile", "threading", "time", "pathlib", "contract", "runner",

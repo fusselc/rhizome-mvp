@@ -8,6 +8,10 @@ from ..contract.codec import ContractError
 from ..contract.families import FAMILIES
 from ..contract.packet import _int, _keys, _list
 
+# Fixed for every world, whatever its settings. The evaluator holds truth files to both.
+LAWS = 8
+MAX_DESIGNS = 200_000  # a safety stop; the number actually needed is recorded in the truth
+
 BASELINE = {
     "families": sorted(FAMILIES),  # hidden rules and candidate rules both come from these
     "records": [8, 18],  # records per law, drawn uniformly
@@ -83,7 +87,9 @@ def _range(value, where, lo, hi):
 def validate_config(config):
     _keys(config, BASELINE, "config")
     families = _list(config["families"], "families")
-    if not families or any(f not in FAMILIES for f in families) or families != sorted(set(families)):
+    # The type is checked first: asking whether a list or an object is a known name raises.
+    known = bool(families) and all(isinstance(f, str) and f in FAMILIES for f in families)
+    if not known or families != sorted(set(families)):
         raise ContractError("families: expected a sorted list of published families")
     _range(config["records"], "records", 3, 60)
     _range(config["inputs"], "inputs", 2, 10)

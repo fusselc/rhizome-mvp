@@ -18,15 +18,17 @@ from ..contract.codec import dumps, sha256
 from ..contract.families import FAMILIES, domain_points, enumerate_family, predict
 from ..contract.packet import MAX_FAULTS, PACKET_SCHEMA, apply_op, task_for, validate_packet
 from ..oracle.version_space import analyse
-from ..private.config import make_config, validate_config
+from ..private.config import LAWS, MAX_DESIGNS, make_config, validate_config
 from ..private.truth import FAULT_GAP, TRUTH_SCHEMA, limits_for
 from .drbg import DRBG
 from .space import rule_space
 
-LAWS = 8
 DRAWS, EACH = 40, 10
 RESTART = 60
-MAX_DESIGNS = 200_000  # a safety stop; the number actually needed is recorded in the truth
+
+
+class GenerationError(RuntimeError):
+    """These settings and this seed do not give a world, or not within the designs allowed."""
 
 
 def _design(rng, arity, faults, config):
@@ -87,13 +89,13 @@ def _outcomes(rng, family, members, space, design):
     return found
 
 
-def _make_law(rng, family, wants_open, fault_percent, config):
+def _make_law(rng, family, wants_open, fault_percent, config, stop=MAX_DESIGNS):
     arity = FAMILIES[family][0]
     members = list(enumerate_family(family))
     space = rule_space(arity, tuple(config["families"]))
     faults = sum(rng.below(100) < fault_percent for _ in range(MAX_FAULTS))
     design, best, started = None, 0, 0
-    for tried in range(MAX_DESIGNS):
+    for tried in range(min(stop, MAX_DESIGNS)):
         fresh = best == 0 or tried - started >= RESTART
         candidate = _design(rng, arity, faults, config) if fresh else _nudged(rng, design, config)
         found = _outcomes(rng, family, members, space, candidate)
@@ -106,7 +108,7 @@ def _make_law(rng, family, wants_open, fault_percent, config):
             started = tried
         if fresh or balance >= best:
             design, best = candidate, balance
-    raise RuntimeError(f"no design allows both outcomes for family {family} with this configuration")
+    raise GenerationError(f"no design allows both outcomes for family {family} within {min(stop, MAX_DESIGNS)} tries")
 
 
 def _make_claims(rng, records, config):
@@ -165,9 +167,15 @@ def _make_claims(rng, records, config):
     return public, queries
 
 
-def generate(seed, config=None):
-    """Return (packet, truth) as plain objects. Pure function of its arguments."""
+def generate(seed, config=None, stop_after=None):
+    """Return (packet, truth) as plain objects. Pure function of its arguments.
+
+    stop_after: law id -> the most designs to try for that law. Used to rebuild a world
+    whose search lengths are on record: the same world comes out if the record is true,
+    and the search cannot run on past it if the record or the settings are not.
+    """
     config = validate_config(config or make_config())
+    stop_after = stop_after or {}
     root = DRBG(seed)
     # Shares of open laws and of faults vary by world, so no fixed count can be exploited.
     mix = root.fork("mix")
@@ -176,7 +184,8 @@ def generate(seed, config=None):
     for n in range(1, LAWS + 1):
         wants_open = root.fork(f"status-{n}").below(100) < open_percent
         rng = root.fork(f"law-{n}")
-        law = _make_law(rng, rng.choice(config["families"]), wants_open, fault_percent, config)
+        stop = stop_after.get(f"L{n:02d}", MAX_DESIGNS)
+        law = _make_law(rng, rng.choice(config["families"]), wants_open, fault_percent, config, stop)
         laws.append({**law, "id": f"L{n:02d}", "open": wants_open})
 
     pairs = root.fork("records").shuffled([(law, row) for law in laws for row in law["rows"]])
@@ -201,7 +210,7 @@ def generate(seed, config=None):
     reference = analyse(packet)
     for law in laws:
         if (reference["laws"][law["id"]]["status"] == "underdetermined") != law["open"]:
-            raise RuntimeError(f"{law['id']}: the oracle disagrees with the generator's status check")
+            raise GenerationError(f"{law['id']}: the oracle disagrees with the generator's status check")
     truth = {
         "schema": TRUTH_SCHEMA,
         "seed": seed,

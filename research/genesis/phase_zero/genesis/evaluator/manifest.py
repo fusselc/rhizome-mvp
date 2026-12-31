@@ -1,8 +1,8 @@
 """Accepts a run only if it is complete, consistent and made with this code and these limits."""
 
-from ..contract.codec import ContractError, loads, sha256
+from ..contract.codec import loads, sha256
 from ..contract.packet import SYSTEMS, _int, _keys
-from ..private.truth import IntegrityError
+from ..private.truth import IntegrityError, refusing
 from ..runner.staging import LIMITS, manifest_header
 
 ENTRY = ("outcome", "exit", "answer_sha256", "stderr_sha256", "stdin_sha256", "wall_ms", "cpu_ms", "max_rss_kib")
@@ -39,7 +39,7 @@ def _check_entry(name, entry, packet_hash, stdout, stderr):
 
 def read_run(answers_dir, packet_bytes):
     """Return (manifest, {system: (stdout, stderr, outcome)}), or raise IntegrityError."""
-    try:
+    with refusing():
         run = loads((answers_dir / "run.json").read_bytes())
         header = manifest_header(packet_bytes)
         _keys(run, (*header, "systems"), "run")
@@ -57,6 +57,4 @@ def read_run(answers_dir, packet_bytes):
             stderr = (answers_dir / f"{name}.stderr").read_bytes()
             _check_entry(name, run["systems"][name], header["packet_sha256"], stdout, stderr)
             answers[name] = (stdout, stderr, run["systems"][name]["outcome"])
-    except (ContractError, OSError) as exc:
-        raise IntegrityError(str(exc)) from exc
     return run, answers

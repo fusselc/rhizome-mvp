@@ -4,10 +4,11 @@ import sys
 
 from ..contract.codec import dumps, loads
 from ..contract.packet import validate_packet
-from . import graph, graph_degree, rhizome, rhizome_shuffled, symbolic, table
+from . import graph, graph_degree, rhizome, rhizome_shuffled, symbolic, table, table_conflict
 
 SYSTEMS = {
     "table": table.solve,
+    "table_conflict": table_conflict.solve,
     "symbolic": symbolic.solve,
     "graph": graph.solve,
     "graph_degree": graph_degree.solve,

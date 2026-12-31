@@ -9,7 +9,7 @@ PACKET_SCHEMA = "genesis.packet/2"
 MAX_FAULTS = 2  # published upper bound on contradictory records per law
 
 # Every registered system. A run counts only if it holds exactly these.
-SYSTEMS = ("table", "symbolic", "graph", "graph_degree", "rhizome", "rhizome_shuffled")
+SYSTEMS = ("table", "table_conflict", "symbolic", "graph", "graph_degree", "rhizome", "rhizome_shuffled")
 
 OPS = ("reading", "sum", "difference", "max", "min")
 WORK_KINDS = ("inference", "traversal")

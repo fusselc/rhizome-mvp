@@ -10,7 +10,7 @@ from genesis.contract.packet import PACKET_SCHEMA, full_limits, task_for, valida
 from genesis.generator.world import generate
 
 ROOT = Path(__file__).resolve().parent.parent
-SYSTEMS = ("table", "symbolic", "graph", "graph_degree", "rhizome", "rhizome_shuffled")
+SYSTEMS = ("table", "table_conflict", "symbolic", "graph", "graph_degree", "rhizome", "rhizome_shuffled")
 
 
 @lru_cache(maxsize=None)

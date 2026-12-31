@@ -258,8 +258,10 @@ class TruthIntegrity(unittest.TestCase):
     def refused(self, edit, raw=None):
         bad = copy.deepcopy(self.truth)
         edit(bad)
-        with self.assertRaises(IntegrityError):
+        with self.assertRaises(IntegrityError) as caught:
             check_truth(raw or self.raw, dumps(bad))
+        # Damage that was foreseen is refused by its own check, not by the net beneath them all.
+        self.assertNotRegex(str(caught.exception), r"^unexpected \w+:")
 
     def test_original_passes(self):
         check_truth(self.raw, dumps(self.truth))
@@ -310,8 +312,11 @@ class TruthIntegrity(unittest.TestCase):
     def test_unreadable_truth(self):
         good = dumps(self.truth)
         for raw in (b"", b"{}", b"[]", b"null", good[:-5], good + b" ", b'{"seed":1,' + good[1:]):
-            with self.subTest(raw=raw[:12]), self.assertRaises(IntegrityError):
-                check_truth(self.raw, raw)
+            with self.subTest(raw=raw[:12]):
+                with self.assertRaises(IntegrityError) as caught:
+                    check_truth(self.raw, raw)
+                # Refused by a check that foresaw it, not by the net beneath them all.
+                self.assertNotRegex(str(caught.exception), r"^unexpected \w+:")
 
     def test_coherent_forgery_needs_the_commitment(self):
         """Swap in a different rule that fits as well, and fix every offset to match.
@@ -418,8 +423,11 @@ class RunManifest(Workspace):
             "wall time above the limit": entry(wall_ms=10**7),
         }
         for name, edit in edits.items():
-            with self.subTest(name), self.assertRaises(IntegrityError):
-                self.read(edit)
+            with self.subTest(name):
+                with self.assertRaises(IntegrityError) as caught:
+                    self.read(edit)
+                # Refused by a check that foresaw it, not by the net beneath them all.
+                self.assertNotRegex(str(caught.exception), r"^unexpected \w+:")
 
     def test_files_must_match_the_manifest(self):
         good = dumps(self.run)
@@ -434,8 +442,11 @@ class RunManifest(Workspace):
             "manifest missing": {"run.json": None},
         }
         for name, files in cases.items():
-            with self.subTest(name), self.assertRaises(IntegrityError):
-                self.read(files=files)
+            with self.subTest(name):
+                with self.assertRaises(IntegrityError) as caught:
+                    self.read(files=files)
+                # Refused by a check that foresaw it, not by the net beneath them all.
+                self.assertNotRegex(str(caught.exception), r"^unexpected \w+:")
 
 
 if __name__ == "__main__":
