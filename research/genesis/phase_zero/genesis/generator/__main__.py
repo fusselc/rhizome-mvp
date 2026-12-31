@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from ..contract.codec import dumps, sha256
+from ..private.config import PROFILES, make_config
 from .world import generate
 
 
@@ -23,14 +24,12 @@ def main(argv=None):
     source.add_argument("--seed-file", type=Path, help="rebuild a private world from a saved 64-hex seed")
     parser.add_argument("--public-dir", type=Path, required=True)
     parser.add_argument("--private-dir", type=Path, required=True)
-    parser.add_argument("--work-percent", type=int, default=100, help="work allowance, 100 = exhaustive scan")
+    parser.add_argument("--profile", choices=PROFILES, default="baseline", help="difficulty profile")
     args = parser.parse_args(argv)
 
     public_dir, private_dir = args.public_dir.resolve(), args.private_dir.resolve()
     if public_dir == private_dir or public_dir in private_dir.parents or private_dir in public_dir.parents:
         parser.error("public and private directories must not contain each other")
-    if not 0 <= args.work_percent <= 1000:
-        parser.error("--work-percent must be between 0 and 1000")
     if args.dev_seed is not None:
         seed = f"dev:{args.dev_seed}"
     else:
@@ -44,7 +43,7 @@ def main(argv=None):
     packet_path, truth_path = public_dir / "packet.json", private_dir / "truth.json"
     if packet_path.exists() or truth_path.exists():
         parser.error("refusing to overwrite an existing world")
-    packet, truth = generate(seed, args.work_percent)
+    packet, truth = generate(seed, make_config(args.profile))
     packet_bytes, truth_bytes = dumps(packet), dumps(truth)
     public_dir.mkdir(parents=True, exist_ok=True)
     private_dir.mkdir(parents=True, exist_ok=True, mode=0o700)

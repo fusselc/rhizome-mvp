@@ -11,7 +11,7 @@ from pathlib import Path
 from genesis.contract.codec import dumps, loads, sha256
 
 from .support import SYSTEMS, child_env, isolation_expected
-from .test_generator import GOLDEN_PACKET
+from .test_generator import GOLDEN_PACKET, GOLDEN_TRUTH
 
 
 def module(name, *args, prefix=()):
@@ -52,10 +52,19 @@ class Pipeline(unittest.TestCase):
         self.assertEqual((online / "report/scores.json").read_bytes(), (offline / "report/scores.json").read_bytes())
 
     def test_tight_budget_abstains_instead_of_failing(self):
-        out, _ = self.benchmark("tight", "--work-percent", 1)
+        out, _ = self.benchmark("tight", "--profile", "nothing")
         for name, s in json.loads((out / "report/scores.json").read_bytes())["systems"].items():
             self.assertTrue(s["valid"], name)
-            self.assertLessEqual(set(s["rule_recovery"]["verdicts"].values()), {"correct", "unresolved"}, name)
+            self.assertEqual(s["execution"], {"status": "abstained", "reason": None}, name)
+            self.assertEqual(s["work_self_reported"], {"inference": 0, "traversal": 0})
+
+    def test_commitment_is_checked_end_to_end(self):
+        out, _ = self.benchmark("committed", "--truth-sha256", GOLDEN_TRUTH)
+        self.assertEqual(json.loads((out / "report/scores.json").read_bytes())["truth_commitment"], "matched")
+        done = module("genesis.benchmark", "--dev-seed", 1, "--out", self.base / "x", "--private-dir", self.base / "y",
+                      "--truth-sha256", "0" * 64)  # fmt: skip
+        self.assertEqual(done.returncode, 2)
+        self.assertFalse((self.base / "x/report").exists())
 
     def evaluate(self, out, private, report):
         return module(
@@ -79,13 +88,18 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(self.evaluate(out, private, "r2").returncode, 2)
         truth_path.write_bytes(good_truth)
 
-        # A crashed system is scored as silence even if it printed a good answer first.
+        # Rewriting only the outcome contradicts the recorded exit code.
         run = loads((out / "answers/run.json").read_bytes())
-        run["systems"]["table"]["outcome"] = "timeout"
+        run["systems"]["table"]["outcome"] = "crashed"
         (out / "answers/run.json").write_bytes(dumps(run))
-        self.assertEqual(self.evaluate(out, private, "r3").returncode, 1)
-        scores = json.loads((self.base / "r3/scores.json").read_bytes())
-        self.assertFalse(scores["systems"]["table"]["valid"])
+        self.assertEqual(self.evaluate(out, private, "r3").returncode, 2)
+
+        # A crashed system is scored as silence even if it printed a good answer first.
+        run["systems"]["table"]["exit"] = 1
+        (out / "answers/run.json").write_bytes(dumps(run))
+        self.assertEqual(self.evaluate(out, private, "r4").returncode, 1)
+        scores = json.loads((self.base / "r4/scores.json").read_bytes())
+        self.assertEqual(scores["systems"]["table"]["execution"], {"status": "invalid", "reason": "crashed"})
         self.assertTrue(scores["systems"]["graph"]["valid"])
 
     def test_runner_is_never_given_the_truth(self):

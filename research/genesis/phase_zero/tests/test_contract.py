@@ -4,10 +4,10 @@ import unittest
 from genesis.contract.answer import validate_answer
 from genesis.contract.codec import ContractError, dumps, loads
 from genesis.contract.families import FAMILIES, hypothesis_count, is_valid, predict, signature
-from genesis.contract.packet import validate_packet
+from genesis.contract.packet import full_limits, task_for, validate_packet
 from genesis.evaluator.score import empty_answer
 
-from .support import dev_world, line_world
+from .support import dev_world, line_world, packet, record
 
 
 class Families(unittest.TestCase):
@@ -77,8 +77,13 @@ class PacketSchema(unittest.TestCase):
             "extra record key": edit(["records", 0, "hint"], 1),
             "extra law key": edit(["laws", 0, "category"], "clear"),
             "changed task": edit(["task"], {}),
-            "unknown schema": edit(["schema"], "genesis.packet/2"),
-            "float limit": edit(["limits", "work_units"], 1.5),
+            "unknown schema": edit(["schema"], "genesis.packet/1"),
+            "float limit": edit(["limits", "inference"], 1.5),
+            "negative limit": edit(["limits", "traversal"], -1),
+            "old single limit": edit(["limits"], {"work_units": 5}),
+            "unknown family": edit(["task", "families", "cubic"], {}),
+            "reworded family": edit(["task", "families", "affine", "formula"], "y = x"),
+            "no family for this law": edit(["task"], task_for(["affine2", "gated"])),
             "bool value": edit(["records", 0, "value"], True),
             "input outside domain": edit(["records", 0, "inputs"], [10]),
             "wrong arity": edit(["records", 0, "inputs"], [1, 1]),
@@ -100,6 +105,24 @@ class PacketSchema(unittest.TestCase):
             apply(packet)
             with self.subTest(name), self.assertRaises(ContractError):
                 validate_packet(packet)
+
+
+class Allowance(unittest.TestCase):
+    def test_full_limits_by_hand(self):
+        """12 records against every one-input rule; 7 links times 2 queries and once more; 12 * 11 / 2 pairs."""
+        self.assertEqual(line_world()["limits"], {"inference": 12 * hypothesis_count(1), "traversal": 7 * (2 + 1) + 66})
+
+    def test_fewer_families_mean_a_smaller_allowance_and_fewer_valid_rules(self):
+        world = packet({"L01": 1}, [record(i, "L01", [0], 5) for i in (1, 2, 3)], families=["affine", "modular"])
+        self.assertEqual(full_limits(world)["inference"], 3 * (13 * 31 + sum(m * (m - 1) for m in range(5, 12))))
+        answer = empty_answer(world)
+        for family, params, ok in (("affine", [0, 5], True), ("quadratic", [0, 0, 5], False)):
+            answer["laws"]["L01"] = {"status": "determined", "rule": {"family": family, "params": params}}
+            with self.subTest(family):
+                if ok:
+                    validate_answer(world, answer)
+                else:
+                    self.assertRaises(ContractError, validate_answer, world, answer)
 
 
 class AnswerSchema(unittest.TestCase):
@@ -133,7 +156,9 @@ class AnswerSchema(unittest.TestCase):
                 **good,
                 "claims": {**good["claims"], "C004": {"status": "sound", "sources": {"R001": "C004"}}},
             },
-            "negative work": {**good, "work_units": -1},
+            "negative work": {**good, "work": {"inference": -1, "traversal": 0}},
+            "work of one kind only": {**good, "work": {"inference": 0}},
+            "old work field": {k: v for k, v in good.items() if k != "work"} | {"work_units": 0},
         }
         for name, answer in damage.items():
             with self.subTest(name), self.assertRaises(ContractError):

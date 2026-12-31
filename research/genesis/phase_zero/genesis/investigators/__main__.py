@@ -4,9 +4,16 @@ import sys
 
 from ..contract.codec import dumps, loads
 from ..contract.packet import validate_packet
-from . import graph, rhizome, symbolic, table
+from . import graph, graph_degree, rhizome, rhizome_shuffled, symbolic, table
 
-SYSTEMS = {"table": table.solve, "symbolic": symbolic.solve, "graph": graph.solve, "rhizome": rhizome.solve}
+SYSTEMS = {
+    "table": table.solve,
+    "symbolic": symbolic.solve,
+    "graph": graph.solve,
+    "graph_degree": graph_degree.solve,
+    "rhizome": rhizome.solve,
+    "rhizome_shuffled": rhizome_shuffled.solve,
+}
 
 
 def main():

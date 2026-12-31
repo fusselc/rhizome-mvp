@@ -4,7 +4,7 @@ It uses only the public packet. It shares no search code with the investigators,
 agreement between them is evidence about both. Never copied into the sandbox.
 """
 
-from ..contract.families import enumerate_family, families_for, predict, signature
+from ..contract.families import FAMILIES, enumerate_family, families_for, predict, signature
 from ..contract.packet import MAX_FAULTS
 
 
@@ -14,10 +14,10 @@ def disagreements(family, params, records):
     )
 
 
-def version_space(arity, records, max_faults=MAX_FAULTS):
+def version_space(arity, records, allowed=FAMILIES, max_faults=MAX_FAULTS):
     """Every admissible (family, params) with the set of records it disagrees with."""
     admissible = {}
-    for family in families_for(arity):
+    for family in families_for(arity, allowed):
         for params in enumerate_family(family):
             misses = 0
             for r in records:
@@ -61,8 +61,8 @@ def claim_label(roots, law_of, spaces):
     return "indeterminate" if any(any(h) for h in hits.values()) else "sound"
 
 
-def analyse_law(arity, records):
-    space = version_space(arity, records)
+def analyse_law(arity, records, allowed=FAMILIES):
+    space = version_space(arity, records, allowed)
     if not space:
         raise ValueError("no admissible rule: the packet breaks its own fault bound")
     classes = {}
@@ -83,9 +83,10 @@ def analyse(packet):
     for r in packet["records"]:
         by_law[r["law"]].append(r)
     law_of = {r["id"]: r["law"] for r in packet["records"]}
+    allowed = packet["task"]["families"]
     spaces, laws, records = {}, {}, {}
     for law in packet["laws"]:
-        spaces[law["id"]], laws[law["id"]] = analyse_law(law["arity"], by_law[law["id"]])
+        spaces[law["id"]], laws[law["id"]] = analyse_law(law["arity"], by_law[law["id"]], allowed)
         for r in by_law[law["id"]]:
             records[r["id"]] = label([r["id"] in v for v in spaces[law["id"]].values()])
     roots = claim_roots(packet)

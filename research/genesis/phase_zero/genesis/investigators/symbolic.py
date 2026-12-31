@@ -2,8 +2,8 @@
 
 from itertools import product
 
-from ..contract.families import FAMILIES, families_for, is_valid
-from .common import MAX_FAULTS, assemble, run_laws
+from ..contract.families import FAMILIES, is_valid
+from .common import MAX_FAULTS, Work, assemble, run_laws, trace_queries
 
 
 def _scaled(interval, k):
@@ -52,8 +52,8 @@ def _split(family, box):
     return box[:i] + ((lo, mid),) + box[i + 1 :], box[:i] + ((mid + 1, hi),) + box[i + 1 :]
 
 
-def _search(arity, records, result, meter):
-    for family in families_for(arity):
+def _search(families, records, result, meter):
+    for family in families:
         start = tuple((lo, hi) for _, lo, hi in FAMILIES[family][1])
         stack = [(start, records, frozenset())]
         while stack:
@@ -81,30 +81,42 @@ def _search(arity, records, result, meter):
                     result.found[(family, params)] = misses
 
 
-def _trace(packet):
-    """Fixpoint of: source(C, R) if derived(C, R); source(C, R) if derived(C, D), source(D, R)."""
-    parents = {c["id"]: c["derived_from"] for c in sorted(packet["claims"], key=lambda c: c["id"])}
-    facts = {cid: {} for cid in parents}  # claim -> {record: next step towards it}
-    changed = True
-    while changed:
-        changed = False
-        for cid, refs in parents.items():
-            for ref in refs:
-                for record in facts[ref] if ref in facts else (ref,):
-                    if record not in facts[cid]:
-                        facts[cid][record] = ref
-                        changed = True
-    chains = {}
-    for cid in packet["queries"]:
-        chains[cid] = {}
-        for record in facts[cid]:
+def _tracer(packet):
+    """source(C, R) if derived(C, R); source(C, R) if derived(C, D), source(D, R).
+
+    Goal-directed evaluation with tabling: each claim's sources are derived once, when a
+    query first needs them, and reused by every later query.
+    """
+    parents = {c["id"]: c["derived_from"] for c in packet["claims"]}
+    facts = {}  # claim -> {record: next step towards it}
+
+    def derive(cid, meter):
+        if cid not in facts:
+            found = {}
+            for ref in parents[cid]:
+                meter.charge()
+                if ref not in parents:
+                    found.setdefault(ref, ref)
+                    continue
+                for record in derive(ref, meter):
+                    meter.charge()
+                    found.setdefault(record, ref)
+            facts[cid] = found
+        return facts[cid]
+
+    def trace(cid, meter):
+        sources = {}
+        for record in derive(cid, meter):
             chain = [cid]
             while chain[-1] != record:
                 chain.append(facts[chain[-1]][record])
-            chains[cid][record] = chain
-    return chains
+            sources[record] = chain
+        return sources
+
+    return trace
 
 
 def solve(packet):
-    results, meter = run_laws(packet, sorted(law["id"] for law in packet["laws"]), _search)
-    return assemble(packet, results, _trace(packet), meter)
+    work = Work(packet["limits"])
+    results = run_laws(packet, sorted(law["id"] for law in packet["laws"]), _search, work.inference)
+    return assemble(packet, results, trace_queries(packet, _tracer(packet), work.traversal), work)

@@ -15,6 +15,9 @@ from pathlib import Path
 from .support import ROOT, child_env
 
 LAUNCHER, SCORER = "genesis/runner/launcher.py", "genesis/evaluator/score.py"
+MANIFEST, TRUTH = "genesis/evaluator/manifest.py", "genesis/private/truth.py"
+GRAPH, WORLD = "genesis/investigators/graph_core.py", "genesis/generator/world.py"
+AUDIT = "tests.test_audit_regressions"
 NO_FILTER = (LAUNCHER, "    drop_capabilities()\n    install_seccomp()\n", "    drop_capabilities()\n")
 NO_NETNS = (LAUNCHER, "CLONE_NEWUSER | CLONE_NEWNS | CLONE_NEWNET |", "CLONE_NEWUSER | CLONE_NEWNS |")
 
@@ -47,7 +50,7 @@ MUTANTS = {
         True,
     ),
     "oracle code staged for investigators": (
-        ("genesis/runner/sandbox.py", '("contract", "investigators")', '("contract", "investigators", "oracle")'),
+        ("genesis/runner/staging.py", '("contract", "investigators")', '("contract", "investigators", "oracle")'),
         "tests.test_isolation.Sandbox",
         True,
     ),
@@ -79,7 +82,7 @@ MUTANTS = {
         False,
     ),
     "noise larger than stated": (
-        ("genesis/generator/world.py", "rng.between(-tolerance, tolerance)", "rng.between(-tolerance - 1, tolerance)"),
+        (WORLD, "rng.between(-tolerance, tolerance)", "rng.between(-tolerance - 1, tolerance)"),
         "tests.test_generator.WorldInvariants",
         False,
     ),
@@ -90,7 +93,75 @@ MUTANTS = {
     ),
     "work limit ignored": (
         ("genesis/investigators/common.py", "if self.used + units > self.limit", "if False"),
-        "tests.test_investigators.Budget",
+        "tests.test_investigators.CountersAreHonest",
+        False,
+    ),
+    # The findings of the audit of 01173ca, put back one at a time.
+    "missing systems accepted": (
+        (MANIFEST, '        _keys(run["systems"], SYSTEMS, "run.systems")\n', ""),
+        "tests.test_scorer.RunManifest",
+        False,
+    ),
+    "per-system packet hash ignored": (
+        (MANIFEST, 'require(entry["stdin_sha256"] == packet_hash,', "require(True,"),
+        f"{AUDIT}.F1IncompleteExperiment",
+        False,
+    ),
+    "code and limits not bound": (
+        (MANIFEST, "if run[key] != expected:", "if False:"),
+        f"{AUDIT}.F1IncompleteExperiment",
+        False,
+    ),
+    "hidden values not checked": (
+        (TRUTH, "        _check_content(packet, truth)\n", ""),
+        "tests.test_scorer.TruthIntegrity",
+        False,
+    ),
+    "hidden laws may be missing": (
+        (TRUTH, '    _keys(truth["hidden_laws"], [law["id"] for law in packet["laws"]], "hidden_laws")\n', ""),
+        "tests.test_scorer.TruthIntegrity",
+        False,
+    ),
+    "commitment ignored": (
+        (TRUTH, "if commitment is not None and sha256(truth_bytes) != commitment:", "if False:"),
+        "tests.test_scorer.TruthIntegrity",
+        False,
+    ),
+    "over-budget answers accepted": (
+        (SCORER, "            if over:\n", "            if False:\n"),
+        f"{AUDIT}.F3WorkAllowance",
+        False,
+    ),
+    "invalid reported as abstention": (
+        (SCORER, '"invalid" if problem else "abstained"', '"abstained"'),
+        "tests.test_scorer.BadOutput",
+        False,
+    ),
+    "design depends on the status": (
+        (WORLD, "candidate = _design(rng, arity, faults, config) if fresh",
+         'candidate = _design(rng, arity, faults, {**config, "inputs": [3, 5]} if wants_open else config) if fresh'),
+        "tests.test_generator.PublicPacketHygiene",
+        False,
+    ),
+    "path weights ignore the evidence": (
+        (GRAPH, "worst = max(worst, visit(parent))", "visit(parent)"),
+        f"{AUDIT}.F6Tracing",
+        False,
+    ),
+    "links followed for free": (
+        (GRAPH, "            for ref in parents[node]:\n                meter.charge()\n", "            for ref in parents[node]:\n"),
+        "tests.test_investigators.CountersAreHonest",
+        False,
+    ),
+    "shuffle does nothing": (
+        ("genesis/investigators/rhizome_shuffled.py", "zip(typed_weights(edges), order)",
+         "zip(typed_weights(edges), range(len(edges)))"),
+        "tests.test_investigators.MechanismIsolation",
+        False,
+    ),
+    "tension constant tuned": (
+        ("genesis/investigators/rhizome.py", "CONTESTS, REFINES = 90, 10", "CONTESTS, REFINES = 95, 10"),
+        "tests.test_investigators.MechanismIsolation",
         False,
     ),
 }  # fmt: skip

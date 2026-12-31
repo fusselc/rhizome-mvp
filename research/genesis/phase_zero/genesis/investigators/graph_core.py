@@ -1,26 +1,88 @@
-"""Graph search shared by the ordinary graph and Rhizome.
+"""Graph search shared by the ordinary graph, the degree-aware graph and both Rhizome forms.
 
-The two systems differ only in the edge weight they pass in. With every weight equal
-the order falls back to ids, which is the ordinary unweighted graph. This isolates
-Rhizome's mechanism: any difference in results or work comes from the weights alone.
+The four differ in one thing: the weights they give to replicate edges, which join records
+that report the same law at the same inputs. From those weights the core derives, in the
+same way for all of them:
+
+  * a record's tension: the sum of its edge weights
+  * a claim's tension: that of the most tense record it rests on
+  * the order in which laws are searched, and which records anchor or test a rule
+  * the cheapest path to each source, where stepping onto a node costs STEP + its tension
+
+With no weights every tension is zero, order falls back to ids, and the cheapest path is
+the shortest one. That is the ordinary unweighted graph.
 """
 
 import heapq
+from itertools import combinations
 
-from ..contract.families import families_for
-from .common import MAX_FAULTS, agrees, assemble, prefixes, records_by_law, run_laws, solve_last
+from .common import (
+    MAX_FAULTS,
+    OutOfWork,
+    Work,
+    agrees,
+    assemble,
+    prefixes,
+    records_by_law,
+    run_laws,
+    solve_last,
+    trace_queries,
+)
+
+STEP = 20  # EXTENDS in the prototype's EDGE_TENSION_DEFAULTS, in hundredths
 
 
-def replicate_neighbours(records):
-    """Edges between records that report the same law at the same inputs."""
+def replicate_edges(packet):
+    """Pairs of records that report the same law at the same inputs, in id order."""
     groups = {}
-    for r in records:
+    for r in sorted(packet["records"], key=lambda r: r["id"]):
         groups.setdefault((r["law"], tuple(r["inputs"])), []).append(r)
-    return {r["id"]: [o for o in group if o is not r] for group in groups.values() for r in group}
+    pairs = [pair for group in groups.values() for pair in combinations(group, 2)]
+    return sorted(pairs, key=lambda pair: (pair[0]["id"], pair[1]["id"]))
+
+
+def record_tension(packet, weigh, meter):
+    """One unit per edge weighed. Edges beyond the allowance count for nothing."""
+    tension = {r["id"]: 0 for r in packet["records"]}
+    if weigh:
+        edges = replicate_edges(packet)[: meter.left]
+        meter.charge(len(edges))
+        for (a, b), weight in zip(edges, weigh(edges)):
+            tension[a["id"]] += weight
+            tension[b["id"]] += weight
+    return tension
+
+
+def claim_tension(packet, tension, meter):
+    """Tension of the most tense record under each claim. One unit per link followed.
+
+    The maximum is used because evidence shared by several branches would be counted
+    more than once in a sum. This is what tells equal-length paths apart.
+    """
+    parents = {c["id"]: c["derived_from"] for c in packet["claims"]}
+    known = {}
+
+    def visit(ref):
+        if ref not in parents:
+            return tension[ref]
+        if ref not in known:
+            worst = 0
+            for parent in parents[ref]:
+                meter.charge()
+                worst = max(worst, visit(parent))
+            known[ref] = worst
+        return known[ref]
+
+    try:
+        for cid in sorted(parents):
+            visit(cid)
+    except OutOfWork:
+        pass
+    return known
 
 
 def _search_with(tension):
-    def search(arity, records, result, meter):
+    def search(families, records, result, meter):
         """Expand rules outward from anchor records.
 
         An admissible rule disagrees with at most MAX_FAULTS records, so it must agree
@@ -31,7 +93,7 @@ def _search_with(tension):
         rest = sorted(calm_first[MAX_FAULTS + 1 :], key=lambda r: (-tension[r["id"]], r["id"]))
         for skipped, anchor in enumerate(anchors):
             walk = anchors[skipped + 1 :] + rest
-            for family in families_for(arity):
+            for family in families:
                 for prefix in prefixes(family):
                     meter.charge()
                     for last in solve_last(family, prefix, anchor):
@@ -57,11 +119,11 @@ def _search_with(tension):
     return search
 
 
-def _trace(packet, step_cost):
-    """Cheapest derived_from path from each queried claim to every source record."""
+def _tracer(packet, tension):
+    """Cheapest derived_from path from a claim to every source record (Dijkstra)."""
     parents = {c["id"]: c["derived_from"] for c in packet["claims"]}
-    chains = {}
-    for cid in packet["queries"]:
+
+    def trace(cid, meter):
         queue, done, sources = [(0, [cid])], set(), {}
         while queue:
             cost, chain = heapq.heappop(queue)
@@ -73,15 +135,20 @@ def _trace(packet, step_cost):
                 sources[node] = chain
                 continue
             for ref in parents[node]:
+                meter.charge()
                 if ref not in done:
-                    heapq.heappush(queue, (cost + step_cost(ref), chain + [ref]))
-        chains[cid] = sources
-    return chains
+                    heapq.heappush(queue, (cost + STEP + tension.get(ref, 0), chain + [ref]))
+        return sources
+
+    return trace
 
 
-def solve_graph(packet, tension, step_cost):
-    """tension: record id -> weight. step_cost: node id -> cost of stepping onto it."""
+def solve_graph(packet, weigh=None):
+    """weigh: list of replicate edges -> list of weights, or None for no weights at all."""
+    work = Work(packet["limits"])
+    tension = record_tension(packet, weigh, work.traversal)
     by_law = records_by_law(packet)
     order = sorted(by_law, key=lambda law_id: (-sum(tension[r["id"]] for r in by_law[law_id]), law_id))
-    results, meter = run_laws(packet, order, _search_with(tension))
-    return assemble(packet, results, _trace(packet, step_cost), meter)
+    results = run_laws(packet, order, _search_with(tension), work.inference)
+    nodes = {**tension, **claim_tension(packet, tension, work.traversal)} if weigh else tension
+    return assemble(packet, results, trace_queries(packet, _tracer(packet, nodes), work.traversal), work)

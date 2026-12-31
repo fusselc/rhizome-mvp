@@ -5,19 +5,17 @@ copied unchanged and not tuned here. Edge types are inferred from the public pac
 replicates that cannot both be right CONTEST each other, the rest REFINE each other.
 """
 
-from .graph_core import replicate_neighbours, solve_graph
+from .graph_core import solve_graph
 
-CONTESTS, REFINES, EXTENDS = 90, 10, 20
+CONTESTS, REFINES = 90, 10
 
 
-def edge_tension(r, other):
-    apart = abs(r["value"] - other["value"]) > r["tolerance"] + other["tolerance"]
-    return CONTESTS if apart else REFINES
+def typed_weights(edges):
+    return [
+        CONTESTS if abs(a["value"] - b["value"]) > a["tolerance"] + b["tolerance"] else REFINES
+        for a, b in edges
+    ]
 
 
 def solve(packet):
-    neighbours = replicate_neighbours(packet["records"])
-    tension = {
-        r["id"]: sum(edge_tension(r, o) for o in neighbours[r["id"]]) for r in packet["records"]
-    }
-    return solve_graph(packet, tension, lambda node: EXTENDS + tension.get(node, 0))
+    return solve_graph(packet, typed_weights)

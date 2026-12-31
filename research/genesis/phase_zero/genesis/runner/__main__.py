@@ -5,24 +5,17 @@ import sys
 from pathlib import Path
 
 from ..contract.codec import dumps, loads, sha256
-from ..contract.packet import validate_packet
-from .sandbox import LIMITS, IsolationError, investigator_files, run_isolated
-
-SYSTEMS = ("table", "symbolic", "graph", "rhizome")
+from ..contract.packet import SYSTEMS, validate_packet
+from .sandbox import IsolationError, run_isolated
+from .staging import investigator_files, manifest_header
 
 
 def run_all(packet_bytes, out_dir):
-    """Run the four systems one after another; write raw answers and a run manifest."""
+    """Run every registered system, one after another; write raw answers and a run manifest."""
     validate_packet(loads(packet_bytes))
     files = investigator_files()
     out_dir.mkdir(parents=True, exist_ok=False)
-    manifest = {
-        "schema": "genesis.run/1",
-        "packet_sha256": sha256(packet_bytes),
-        "staged_code_sha256": sha256(dumps(files)),
-        "limits": LIMITS,
-        "systems": {},
-    }
+    manifest = {**manifest_header(packet_bytes), "systems": {}}
     for name in SYSTEMS:
         result = run_isolated(packet_bytes, "genesis.investigators", [name], files)
         (out_dir / f"{name}.json").write_bytes(result["stdout"])
@@ -31,6 +24,7 @@ def run_all(packet_bytes, out_dir):
             "outcome": result["outcome"],
             "exit": result["exit"],
             "answer_sha256": sha256(result["stdout"]),
+            "stderr_sha256": sha256(result["stderr"]),
             "stdin_sha256": sha256(packet_bytes),
             "wall_ms": result["wall_ms"],
             "cpu_ms": result["cpu_ms"],
@@ -51,7 +45,7 @@ def main(argv=None):
         print(f"refusing to run: {exc}", file=sys.stderr)
         return 3
     for name, entry in manifest["systems"].items():
-        print(f"{name:9} {entry['outcome']}  cpu {entry['cpu_ms']} ms")
+        print(f"{name:16} {entry['outcome']}  cpu {entry['cpu_ms']} ms")
     return 0
 
 

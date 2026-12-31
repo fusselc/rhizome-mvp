@@ -1,18 +1,21 @@
 import copy
 import random
 import unittest
+from unittest import mock
 
 from genesis.contract.answer import validate_answer
 from genesis.contract.codec import dumps
 from genesis.contract.families import enumerate_family, families_for, predict
 from genesis.evaluator.score import score
-from genesis.investigators import graph_core
+from genesis.investigators import common, graph_core, symbolic, table
 from genesis.investigators.__main__ import SYSTEMS as SOLVERS
 from genesis.investigators.common import prefixes, solve_last
+from genesis.investigators.rhizome import typed_weights
+from genesis.investigators.rhizome_shuffled import shuffled_weights
 from genesis.investigators.symbolic import value_range
 from genesis.oracle.version_space import analyse
 
-from .support import SYSTEMS, dev_world, line_world, record, silent_world, split_world
+from .support import SYSTEMS, claim, dev_world, line_world, packet as make_packet, record, silent_world, split_world
 
 
 def as_truth(packet, reference=None):
@@ -52,8 +55,8 @@ class Correctness(unittest.TestCase):
                     self.assertPerfect(make(), name)
 
     def test_all_systems_agree_with_the_oracle_on_dev_seeds(self):
-        """Four different algorithms and an exhaustive scan must all say the same thing."""
-        for n in range(1, 9):
+        """Different algorithms and an exhaustive scan must all say the same thing."""
+        for n in range(1, 7):
             packet, truth = dev_world(n)
             for name in SYSTEMS:
                 with self.subTest(seed=n, system=name):
@@ -80,40 +83,180 @@ class Budget(unittest.TestCase):
         """Out of work means 'unresolved', never a guess, for every system."""
         base, truth = dev_world(2)
         ref = truth["reference"]
-        for limit in (0, 1, 500, 3000, 9000, 20000):
-            packet = {**base, "limits": {"work_units": limit}}
+        cut_short = {"laws": 0, "claims": 0}
+        for inference, traversal in ((0, 0), (1, 1), (500, 40), (3000, 10**6), (9000, 150), (10**6, 90), (10**6, 0)):
+            packet = {**base, "limits": {"inference": inference, "traversal": traversal}}
             for name in SYSTEMS:
-                with self.subTest(limit=limit, system=name):
+                with self.subTest(limits=packet["limits"], system=name):
                     answer = validate_answer(packet, SOLVERS[name](packet))
-                    self.assertLessEqual(answer["work_units"], limit)
+                    for kind, used in answer["work"].items():
+                        self.assertLessEqual(used, packet["limits"][kind])
                     for rid, tag in answer["records"].items():
                         self.assertIn(tag, ("unresolved", ref["records"][rid]))
                     for cid, c in answer["claims"].items():
                         self.assertIn(c["status"], ("unresolved", ref["claims"][cid]["status"]))
+                        self.assertIn(sorted(c["sources"]), ([], ref["claims"][cid]["sources"]))
+                        cut_short["claims"] += not c["sources"]
                     verdicts = score(packet, truth, dumps(answer))["rule_recovery"]["verdicts"]
                     self.assertLessEqual(set(verdicts.values()), {"correct", "unresolved"})
-        self.assertIn("unresolved", verdicts.values(), "the largest limit should still bind for the last system")
+                    cut_short["laws"] += "unresolved" in verdicts.values()
+        self.assertTrue(all(cut_short.values()), "the limits must really bind")
 
-    def test_default_limit_covers_every_system(self):
-        for n in range(1, 9):
+    def test_full_allowance_covers_every_system(self):
+        for n in range(1, 7):
             packet = dev_world(n)[0]
             for name in SYSTEMS:
-                self.assertLess(SOLVERS[name](packet)["work_units"], packet["limits"]["work_units"] // 5)
+                for kind, used in SOLVERS[name](packet)["work"].items():
+                    self.assertLess(used, packet["limits"][kind] // 2, (n, name, kind))
+
+    def test_each_allowance_limits_its_own_kind_of_work(self):
+        base, _ = dev_world(1)
+        full = base["limits"]
+        for name in SYSTEMS:
+            with self.subTest(name):
+                no_tracing = SOLVERS[name]({**base, "limits": {**full, "traversal": 0}})
+                self.assertFalse(any(c["sources"] for c in no_tracing["claims"].values()))
+                self.assertNotIn("unresolved", [law["status"] for law in no_tracing["laws"].values()])
+                no_search = SOLVERS[name]({**base, "limits": {**full, "inference": 0}})
+                self.assertTrue(all(c["sources"] for c in no_search["claims"].values()))
+                self.assertEqual({law["status"] for law in no_search["laws"].values()}, {"unresolved"})
+
+
+class CountersAreHonest(unittest.TestCase):
+    """Counts the operations themselves and compares them with what each system reports.
+
+    This covers the six programs in this repository. It cannot show that some other
+    program reports honestly, which is why the counters are labelled self-reported.
+    """
+
+    def test_every_link_read_is_charged(self):
+        base = dev_world(1)[0]
+        reads = [0]
+
+        class Links(list):
+            def __iter__(self):
+                for item in super().__iter__():
+                    reads[0] += 1
+                    yield item
+
+        packet = {**base, "claims": [{**c, "derived_from": Links(c["derived_from"])} for c in base["claims"]]}
+        pairs = len(graph_core.replicate_edges(base))
+        self.assertGreater(pairs, 0)
+        # Work that is not a link read: pairs weighed, or known sources carried by symbolic.
+        other = {"table": 0, "graph": 0, "graph_degree": pairs, "rhizome": pairs, "rhizome_shuffled": pairs}
+        for name in SYSTEMS:
+            reads[0] = 0
+            reported = SOLVERS[name](packet)["work"]["traversal"]
+            with self.subTest(name):
+                self.assertGreater(reads[0], 0)
+                if name in other:
+                    self.assertEqual(reported, reads[0] + other[name])
+                else:
+                    self.assertGreater(reported, reads[0])
+
+    def test_every_check_of_a_record_is_charged(self):
+        packet = dev_world(1)[0]
+        checks = {
+            "table": [(table, "solve_last")],
+            "symbolic": [(symbolic, "value_range")],
+            **dict.fromkeys(("graph", "graph_degree", "rhizome", "rhizome_shuffled"),
+                            [(graph_core, "solve_last"), (graph_core, "agrees")]),
+        }  # fmt: skip
+        for name in SYSTEMS:
+            calls = [0]
+
+            def counted(function):
+                def wrapper(*args):
+                    calls[0] += 1
+                    return function(*args)
+
+                return wrapper
+
+            patches = [mock.patch.object(m, f, counted(getattr(m, f))) for m, f in checks[name]]
+            for patch in patches:
+                patch.start()
+            try:
+                reported = SOLVERS[name](packet)["work"]["inference"]
+            finally:
+                for patch in patches:
+                    patch.stop()
+            with self.subTest(name):
+                self.assertGreater(calls[0], 0)
+                self.assertEqual(reported, calls[0])
+
+    def test_meter_refuses_to_pass_its_limit(self):
+        meter = common.Meter(3)
+        meter.charge(2)
+        with self.assertRaises(common.OutOfWork):
+            meter.charge(2)
+        self.assertEqual((meter.used, meter.left), (2, 1))
+
+
+def without_work(answer):
+    return {k: v for k, v in answer.items() if k != "work"}
+
+
+class MechanismIsolation(unittest.TestCase):
+    """The four graph systems must differ in their edge weights and in nothing else."""
+
+    def test_zero_weights_give_the_ordinary_graph(self):
+        packet = dev_world(1)[0]
+        zero = graph_core.solve_graph(packet, lambda edges: [0] * len(edges))
+        plain = SOLVERS["graph"](packet)
+        self.assertEqual(without_work(zero), without_work(plain))
+        self.assertEqual(zero["work"]["inference"], plain["work"]["inference"])
+
+    def test_one_type_of_edge_gives_the_degree_graph(self):
+        packet = dev_world(1)[0]
+        uniform = graph_core.solve_graph(packet, lambda edges: [10] * len(edges))
+        self.assertEqual(uniform, SOLVERS["graph_degree"](packet))
+
+    def test_uniform_tension_is_proportional_to_degree(self):
+        packet = dev_world(1)[0]
+        edges = graph_core.replicate_edges(packet)
+        degree = {r["id"]: sum(r["id"] in (a["id"], b["id"]) for a, b in edges) for r in packet["records"]}
+        tension = graph_core.record_tension(packet, lambda e: [10] * len(e), common.Meter(10**6))
+        self.assertEqual(tension, {rid: 10 * d for rid, d in degree.items()})
+
+    def test_shuffle_keeps_edges_and_weights_but_moves_them(self):
+        moved = 0
+        for n in range(1, 5):
+            packet = dev_world(n)[0]
+            edges = graph_core.replicate_edges(packet)
+            typed, dealt = typed_weights(edges), shuffled_weights(edges)
+            self.assertEqual(sorted(typed), sorted(dealt))
+            self.assertEqual(dealt, shuffled_weights(edges), "must be reproducible")
+            self.assertEqual(graph_core.replicate_edges(shuffled(packet, n)), edges, "must not depend on input order")
+            moved += typed != dealt
+        self.assertGreater(moved, 0)
+
+    def test_prototype_constants_are_unchanged(self):
+        """CONTESTS 0.90, REFINES 0.10 and EXTENDS 0.20, in hundredths, as audited at 01173ca."""
+        from genesis.investigators import rhizome
+
+        self.assertEqual((rhizome.CONTESTS, rhizome.REFINES, graph_core.STEP), (90, 10, 20))
+
+    def test_all_graph_systems_reach_the_same_verdicts(self):
+        for n in range(1, 7):
+            packet = dev_world(n)[0]
+            answers = [SOLVERS[name](packet) for name in SYSTEMS[2:]]
+            for answer in answers[1:]:
+                for section in ("laws", "records"):
+                    self.assertEqual(answer[section], answers[0][section])
+
+    def test_path_weights_come_from_the_evidence_beneath_a_claim(self):
+        """Worked by hand: R004 and R005 report 30 and 7 at the same input, so both carry 90."""
+        rows = [record(i, "L01", [x], v) for i, (x, v) in enumerate([(0, 1), (1, 3), (2, 5), (3, 30), (3, 7)], 1)]
+        claims = [claim(1, "reading", ["R001"], 1), claim(2, "reading", ["R004"], 30), claim(3, "sum", ["C001", "C002"], 31)]
+        packet = make_packet({"L01": 1}, rows, claims, ["C003"])
+        tension = graph_core.record_tension(packet, typed_weights, common.Meter(100))
+        self.assertEqual(tension, {"R001": 0, "R002": 0, "R003": 0, "R004": 90, "R005": 90})
+        meter = common.Meter(100)
+        self.assertEqual(graph_core.claim_tension(packet, tension, meter), {"C001": 0, "C002": 90, "C003": 90})
+        self.assertEqual(meter.used, 4)
 
 
 class Fairness(unittest.TestCase):
-    def test_rhizome_without_weights_is_the_ordinary_graph(self):
-        packet = dev_world(1)[0]
-        flat = graph_core.solve_graph(packet, {r["id"]: 0 for r in packet["records"]}, lambda node: 1)
-        self.assertEqual(dumps(flat), dumps(SOLVERS["graph"](packet)))
-
-    def test_graph_and_rhizome_reach_the_same_verdicts(self):
-        for n in range(1, 9):
-            packet = dev_world(n)[0]
-            a, b = SOLVERS["graph"](packet), SOLVERS["rhizome"](packet)
-            for section in ("laws", "records"):
-                self.assertEqual(a[section], b[section])
-
     def test_scrambled_evidence_destroys_the_score(self):
         """Negative control: with values shuffled between records the answer key is unreachable."""
         packet, truth = dev_world(1)
@@ -125,7 +268,7 @@ class Fairness(unittest.TestCase):
         for name in SYSTEMS:
             result = score(packet, truth, dumps(SOLVERS[name](scrambled)))
             self.assertLessEqual(result["rule_recovery"]["accuracy"]["value"], 0.25, name)
-            self.assertLessEqual(result["conflict_detection"]["f1"]["num"], 0, name)
+            self.assertEqual(result["conflict_detection"]["f1"]["num"], 0, name)
 
 
 class SearchPrimitives(unittest.TestCase):

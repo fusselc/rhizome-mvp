@@ -1,7 +1,7 @@
 """Machinery every system shares: the work meter, last-parameter solving, answer assembly."""
 
 from ..contract.answer import ANSWER_SCHEMA
-from ..contract.families import FAMILIES, enumerate_family, predict, signature
+from ..contract.families import FAMILIES, enumerate_family, families_for, predict, signature
 from ..contract.packet import MAX_FAULTS
 
 
@@ -10,16 +10,34 @@ class OutOfWork(Exception):
 
 
 class Meter:
-    """One unit = checking one record against one rule, partial rule or box of rules."""
+    """Counts one kind of work. Each system runs its own meters, so counts are self-reported."""
 
     def __init__(self, limit):
         self.limit = limit
         self.used = 0
 
+    @property
+    def left(self):
+        return self.limit - self.used
+
     def charge(self, units=1):
         if self.used + units > self.limit:
             raise OutOfWork
         self.used += units
+
+
+class Work:
+    """Separate allowances, because the two kinds of unit do not cost the same.
+
+    inference: checking one record against one rule, partial rule or box of rules.
+    traversal: following one derived_from link, carrying one known source across a link,
+    or weighing one pair of records. Building an index of the packet and writing out a
+    finished chain are free for every system.
+    """
+
+    def __init__(self, limits):
+        self.inference = Meter(limits["inference"])
+        self.traversal = Meter(limits["traversal"])
 
 
 class LawResult:
@@ -75,8 +93,11 @@ def _rule_json(rule):
     return {"family": rule[0], "params": list(rule[1])}
 
 
-def assemble(packet, results, chains, meter):
-    """Turn search results into an answer. Only claims what the finished work supports."""
+def assemble(packet, results, chains, work):
+    """Turn search results into an answer. Only claims what the finished work supports.
+
+    chains holds only the queries whose sources were fully traced.
+    """
     laws, labels, certain = {}, {}, {}
     by_law = records_by_law(packet)
     for law_id, result in results.items():
@@ -102,7 +123,7 @@ def assemble(packet, results, chains, meter):
                 labels[r["id"]] = "contradictory" if hits[0] else "consistent"
 
     law_of = {r["id"]: r["law"] for r in packet["records"]}
-    claims = {}
+    claims = {cid: {"status": "unresolved", "sources": {}} for cid in packet["queries"]}
     for cid, sources in chains.items():
         touched = {law_of[r] for r in sources}
         hits = [
@@ -120,23 +141,34 @@ def assemble(packet, results, chains, meter):
         "laws": laws,
         "records": labels,
         "claims": claims,
-        "work_units": meter.used,
+        "work": {"inference": work.inference.used, "traversal": work.traversal.used},
     }
 
 
-def run_laws(packet, order, search):
+def run_laws(packet, order, search, meter):
     """Search laws in the given order until done or out of work."""
-    meter = Meter(packet["limits"]["work_units"])
     by_law = records_by_law(packet)
-    arity = {law["id"]: law["arity"] for law in packet["laws"]}
-    results = {law_id: LawResult() for law_id in sorted(arity)}
+    allowed = packet["task"]["families"]
+    families = {law["id"]: families_for(law["arity"], allowed) for law in packet["laws"]}
+    results = {law_id: LawResult() for law_id in sorted(families)}
     try:
         for law_id in order:
-            search(arity[law_id], by_law[law_id], results[law_id], meter)
+            search(families[law_id], by_law[law_id], results[law_id], meter)
             results[law_id].complete = True
     except OutOfWork:
         pass
-    return results, meter
+    return results
+
+
+def trace_queries(packet, trace, meter):
+    """Trace queries in id order. A query cut short by the allowance is left out."""
+    chains = {}
+    try:
+        for cid in sorted(packet["queries"]):
+            chains[cid] = trace(cid, meter)
+    except OutOfWork:
+        pass
+    return chains
 
 
 __all__ = [
@@ -144,10 +176,12 @@ __all__ = [
     "MAX_FAULTS",
     "Meter",
     "OutOfWork",
+    "Work",
     "agrees",
     "assemble",
     "prefixes",
     "records_by_law",
     "run_laws",
     "solve_last",
+    "trace_queries",
 ]

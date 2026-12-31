@@ -5,12 +5,12 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
-from genesis.contract.families import hypothesis_count
-from genesis.contract.packet import PACKET_SCHEMA, TASK, validate_packet
+from genesis.contract.families import FAMILIES
+from genesis.contract.packet import PACKET_SCHEMA, full_limits, task_for, validate_packet
 from genesis.generator.world import generate
 
 ROOT = Path(__file__).resolve().parent.parent
-SYSTEMS = ("table", "symbolic", "graph", "rhizome")
+SYSTEMS = ("table", "symbolic", "graph", "graph_degree", "rhizome", "rhizome_shuffled")
 
 
 @lru_cache(maxsize=None)
@@ -32,20 +32,19 @@ def claim(n, op, parents, value, mentions=()):
     }
 
 
-def packet(laws, records, claims=(), queries=()):
-    """laws: {law id: arity}. The work limit allows a full naive scan."""
-    count = {law: sum(r["law"] == law for r in records) for law in laws}
-    return validate_packet(
-        {
-            "schema": PACKET_SCHEMA,
-            "task": TASK,
-            "limits": {"work_units": sum(count[law] * hypothesis_count(a) for law, a in laws.items())},
-            "laws": [{"id": law, "arity": a} for law, a in laws.items()],
-            "records": list(records),
-            "claims": list(claims),
-            "queries": list(queries),
-        }
-    )
+def packet(laws, records, claims=(), queries=(), families=FAMILIES):
+    """laws: {law id: arity}. The allowance is the full one."""
+    world = {
+        "schema": PACKET_SCHEMA,
+        "task": task_for(families),
+        "limits": {},
+        "laws": [{"id": law, "arity": a} for law, a in laws.items()],
+        "records": list(records),
+        "claims": list(claims),
+        "queries": list(queries),
+    }
+    world["limits"] = full_limits(world)
+    return validate_packet(world)
 
 
 def line_world():

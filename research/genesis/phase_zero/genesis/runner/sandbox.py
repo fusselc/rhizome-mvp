@@ -9,30 +9,13 @@ import threading
 import time
 from pathlib import Path
 
-PACKAGE = Path(__file__).resolve().parent.parent
-LAUNCHER = Path(__file__).resolve().parent / "launcher.py"
+from .staging import LIMITS, investigator_files
 
-# One budget for all systems. Work units are a second, deterministic budget in the packet.
-LIMITS = {
-    "cpu_seconds": 60,
-    "wall_seconds": 120,
-    "memory_bytes": 512 * 1024 * 1024,
-    "stdout_bytes": 4 * 1024 * 1024,
-    "stderr_bytes": 64 * 1024,
-}
+LAUNCHER = Path(__file__).resolve().parent / "launcher.py"
 
 
 class IsolationError(RuntimeError):
     """The sandbox could not be established, so nothing was run."""
-
-
-def investigator_files():
-    """The only project files an investigator can see: public contract and the four systems."""
-    files = {"genesis/__init__.py": ""}
-    for part in ("contract", "investigators"):
-        for path in sorted((PACKAGE / part).glob("*.py")):
-            files[f"genesis/{part}/{path.name}"] = path.read_text("utf-8")
-    return files
 
 
 def _drain(stream, limit, sink, on_overflow):
@@ -134,3 +117,6 @@ def run_isolated(packet_bytes, module, argv, files, limits=LIMITS):
         "cpu_ms": status.get("cpu_ms"),
         "max_rss_kib": status.get("max_rss_kib"),
     }
+
+
+__all__ = ["IsolationError", "LIMITS", "investigator_files", "run_isolated"]

@@ -2,14 +2,13 @@
 
 from collections import Counter
 
-from ..contract.families import families_for
-from .common import MAX_FAULTS, assemble, prefixes, run_laws, solve_last
+from .common import MAX_FAULTS, Work, assemble, prefixes, run_laws, solve_last, trace_queries
 
 
-def _search(arity, rows, result, meter):
+def _search(families, rows, result, meter):
     """GROUP BY last parameter HAVING count >= rows - MAX_FAULTS, for each partial rule."""
     needed = len(rows) - MAX_FAULTS
-    for family in families_for(arity):
+    for family in families:
         for prefix in prefixes(family):
             votes = Counter()
             columns = []
@@ -29,18 +28,17 @@ def _search(arity, rows, result, meter):
                         result.found[(family, prefix + (last,))] = misses
 
 
-def _trace(packet):
+def _tracer(packet):
     """Join the link table onto itself until no new row appears."""
-    links = {}
-    for c in packet["claims"]:
-        links.setdefault(c["id"], []).extend(c["derived_from"])
-    chains = {}
-    for cid in packet["queries"]:
+    links = {c["id"]: c["derived_from"] for c in packet["claims"]}
+
+    def trace(cid, meter):
         frontier, seen, sources = [(cid, [cid])], {cid}, {}
         while frontier:
             joined = []
             for node, chain in frontier:
-                for parent in links.get(node, ()):
+                for parent in links[node]:
+                    meter.charge()
                     if parent in seen:
                         continue
                     seen.add(parent)
@@ -49,10 +47,12 @@ def _trace(packet):
                     else:
                         sources[parent] = chain + [parent]
             frontier = joined
-        chains[cid] = sources
-    return chains
+        return sources
+
+    return trace
 
 
 def solve(packet):
-    results, meter = run_laws(packet, sorted(law["id"] for law in packet["laws"]), _search)
-    return assemble(packet, results, _trace(packet), meter)
+    work = Work(packet["limits"])
+    results = run_laws(packet, sorted(law["id"] for law in packet["laws"]), _search, work.inference)
+    return assemble(packet, results, trace_queries(packet, _tracer(packet), work.traversal), work)

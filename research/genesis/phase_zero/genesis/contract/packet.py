@@ -3,22 +3,18 @@
 import re
 
 from .codec import ContractError
-from .families import DOMAINS, FAMILIES, FORMULAS
+from .families import DOMAINS, FAMILIES, FORMULAS, families_for, hypothesis_count
 
-PACKET_SCHEMA = "genesis.packet/1"
+PACKET_SCHEMA = "genesis.packet/2"
 MAX_FAULTS = 2  # published upper bound on contradictory records per law
 
-OPS = ("reading", "sum", "difference", "max", "min")
+# Every registered system. A run counts only if it holds exactly these.
+SYSTEMS = ("table", "symbolic", "graph", "graph_degree", "rhizome", "rhizome_shuffled")
 
-TASK = {
-    "families": {
-        name: {
-            "arity": arity,
-            "formula": FORMULAS[name],
-            "params": [[p, lo, hi] for p, lo, hi in spec],
-        }
-        for name, (arity, spec) in FAMILIES.items()
-    },
+OPS = ("reading", "sum", "difference", "max", "min")
+WORK_KINDS = ("inference", "traversal")
+
+_COMMON_TASK = {
     "domains": {str(arity): [list(r) for r in ranges] for arity, ranges in DOMAINS.items()},
     "max_faults_per_law": MAX_FAULTS,
     "semantics": [
@@ -35,8 +31,48 @@ TASK = {
         "Claim: 'tainted' if every joint choice of admissible rules makes at least one source record "
         "disagree, 'sound' if no choice does, 'indeterminate' otherwise.",
         "'unresolved' is always allowed and means the system did not finish.",
+        "Inference work: one unit for each check of one record against one rule or group of rules.",
+        "Traversal work: one unit for each derived_from link followed, each known source carried "
+        "across a link, and each pair of records compared to weigh the edge between them.",
+        "An answer that reports more work than limits allows is void.",
     ],
 }
+
+
+def task_for(families):
+    """The published task when hidden rules come only from the named families."""
+    return {
+        "families": {
+            name: {
+                "arity": FAMILIES[name][0],
+                "formula": FORMULAS[name],
+                "params": [[p, lo, hi] for p, lo, hi in FAMILIES[name][1]],
+            }
+            for name in sorted(families)
+        },
+        **_COMMON_TASK,
+    }
+
+
+TASK = task_for(FAMILIES)
+
+
+def full_limits(packet):
+    """The 100 percent allowance, from public counts only.
+
+    Inference: every rule against every record of its law. Traversal: every derived_from
+    link once per query and once more to prepare, plus every pair of records within a law.
+    """
+    count = {law["id"]: 0 for law in packet["laws"]}
+    for r in packet["records"]:
+        count[r["law"]] += 1
+    links = sum(len(c["derived_from"]) for c in packet["claims"])
+    names = packet["task"]["families"]
+    return {
+        "inference": sum(count[law["id"]] * hypothesis_count(law["arity"], names) for law in packet["laws"]),
+        "traversal": links * (len(packet["queries"]) + 1) + sum(n * (n - 1) // 2 for n in count.values()),
+    }
+
 
 _ID = {"L": re.compile(r"L\d{2,4}\Z"), "R": re.compile(r"R\d{3,5}\Z"), "C": re.compile(r"C\d{3,5}\Z")}
 
@@ -83,17 +119,19 @@ def validate_packet(packet):
     _keys(packet, ("schema", "task", "limits", "laws", "records", "claims", "queries"), "packet")
     if packet["schema"] != PACKET_SCHEMA:
         raise ContractError("unsupported packet schema")
-    if packet["task"] != TASK:
+    families = packet["task"].get("families") if isinstance(packet["task"], dict) else None
+    if not isinstance(families, dict) or not set(families) <= set(FAMILIES) or packet["task"] != task_for(families):
         raise ContractError("task definition differs from the published contract")
-    _keys(packet["limits"], ("work_units",), "limits")
-    _int(packet["limits"]["work_units"], "limits.work_units", 0)
+    _keys(packet["limits"], WORK_KINDS, "limits")
+    for kind in WORK_KINDS:
+        _int(packet["limits"][kind], f"limits.{kind}", 0)
 
     seen = set()
     arity = {}
     for law in _list(packet["laws"], "laws"):
         _keys(law, ("id", "arity"), "law")
         _new_id(law["id"], "L", seen)
-        if type(law["arity"]) is not int or law["arity"] not in DOMAINS:
+        if type(law["arity"]) is not int or not families_for(law["arity"], families):
             raise ContractError(f"{law['id']}: unsupported arity")
         arity[law["id"]] = law["arity"]
     if not arity:

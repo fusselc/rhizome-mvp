@@ -29,8 +29,8 @@ FORMULAS = {
 DOMAINS = {1: ((0, 9),), 2: ((0, 5), (0, 5))}
 
 
-def families_for(arity):
-    return [name for name, (n, _) in FAMILIES.items() if n == arity]
+def families_for(arity, allowed=FAMILIES):
+    return [name for name, (n, _) in FAMILIES.items() if n == arity and name in allowed]
 
 
 def domain_points(arity):
@@ -83,8 +83,8 @@ def enumerate_family(family):
             yield params
 
 
-def hypothesis_count(arity):
-    return sum(1 for f in families_for(arity) for _ in enumerate_family(f))
+def hypothesis_count(arity, allowed=FAMILIES):
+    return sum(1 for f in families_for(arity, allowed) for _ in enumerate_family(f))
 
 
 def signature(family, params):

@@ -13,17 +13,19 @@ def main(argv=None):
     source.add_argument("--private", action="store_true")
     parser.add_argument("--out", type=Path, required=True, help="new directory for packet, answers and report")
     parser.add_argument("--private-dir", type=Path, required=True, help="new directory for the truth artifact")
-    parser.add_argument("--work-percent", type=int, default=100)
+    parser.add_argument("--profile", default="baseline", help="difficulty profile, see genesis/private/config.py")
+    parser.add_argument("--truth-sha256", help="independently stored hash the truth file must match")
     args = parser.parse_args(argv)
 
     out, private = args.out.resolve(), args.private_dir.resolve()
     seed = ["--private"] if args.private else ["--dev-seed", str(args.dev_seed)]
+    commitment = ["--truth-sha256", args.truth_sha256] if args.truth_sha256 is not None else []
     packet, truth = str(out / "public" / "packet.json"), str(private / "truth.json")
     steps = [
-        ["genesis.generator", *seed, "--work-percent", str(args.work_percent),
+        ["genesis.generator", *seed, "--profile", args.profile,
          "--public-dir", str(out / "public"), "--private-dir", str(private)],
         ["genesis.runner", "--packet", packet, "--answers-dir", str(out / "answers")],
-        ["genesis.evaluator", "--packet", packet, "--truth", truth,
+        ["genesis.evaluator", "--packet", packet, "--truth", truth, *commitment,
          "--answers-dir", str(out / "answers"), "--report-dir", str(out / "report")],
     ]  # fmt: skip
     for step in steps:

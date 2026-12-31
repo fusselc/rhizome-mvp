@@ -6,41 +6,16 @@ and never punished for giving a different but equivalent rule.
 """
 
 from ..contract.answer import validate_answer
-from ..contract.codec import ContractError, dumps, loads, sha256
+from ..contract.codec import ContractError, loads, sha256
 from ..contract.families import signature
-from ..contract.packet import MAX_FAULTS, validate_packet
-from ..oracle.version_space import analyse, disagreements
-
-
-class IntegrityError(RuntimeError):
-    """Packet and truth do not belong together, or the oracle contradicts the generator."""
+from ..contract.packet import MAX_FAULTS, WORK_KINDS
+from ..oracle.version_space import claim_roots, disagreements
+from ..private.truth import IntegrityError, check_truth
 
 
 def ratio(num, den):
     """Fraction with an explicit null when there is nothing to measure."""
     return {"num": num, "den": den, "value": round(num / den, 6) if den else None}
-
-
-def check_truth(packet_bytes, truth):
-    """Re-derive everything derivable before trusting the truth artifact."""
-    packet = validate_packet(loads(packet_bytes))
-    if truth.get("schema") != "genesis.truth/1" or truth["packet_sha256"] != sha256(packet_bytes):
-        raise IntegrityError("truth artifact does not match this packet")
-    if analyse(packet) != truth["reference"]:
-        raise IntegrityError("recomputed oracle differs from the truth artifact")
-    by_law = {law["id"]: [] for law in packet["laws"]}
-    for r in packet["records"]:
-        by_law[r["law"]].append(r)
-    injected = {rid for rid, t in truth["hidden_records"].items() if t["injected"]}
-    for law_id, hidden in truth["hidden_laws"].items():
-        rule = hidden["rule"]
-        misses = disagreements(rule["family"], rule["params"], by_law[law_id])
-        if misses != injected & {r["id"] for r in by_law[law_id]} or len(misses) > MAX_FAULTS:
-            raise IntegrityError(f"{law_id}: injected faults do not match the hidden rule")
-    certain = {rid for rid, tag in truth["reference"]["records"].items() if tag == "contradictory"}
-    if not certain <= injected:
-        raise IntegrityError("oracle calls an honest record contradictory")
-    return packet
 
 
 def _same_rule(rule, other):
@@ -132,46 +107,127 @@ def _score_traces(packet, reference, answer):
     }
 
 
-def empty_answer(packet):
-    """What a system that produced nothing usable is scored as."""
+def _score_detours(packet, reference, answer):
+    """Diagnostic only: does a chain avoid steps that also rest on a false record?
+
+    Every valid chain earns full marks, because the task asks for nothing more, and no
+    system is told about this measure. It covers the claim-source pairs with a choice: at
+    least one path whose intermediate claims rest on no other certain contradiction, and
+    at least one path where some do. any_path is the share of clean paths, which is what
+    picking a path at random would achieve on average.
+    """
+    parents = {c["id"]: c["derived_from"] for c in packet["claims"]}
+    roots = claim_roots(packet)
+    false = {rid for rid, tag in reference["records"].items() if tag == "contradictory"}
+    pairs = given = clean_given = hops = 0
+    by_chance = 0.0
+    for cid, ref in reference["claims"].items():
+        sources = answer["claims"][cid]["sources"]
+        for rid in ref["sources"]:
+            memo = {}
+
+            def paths(node):
+                """(all paths, clean paths) from node down to rid."""
+                if node == rid:
+                    return 1, 1
+                if node not in parents or rid not in roots[node]:
+                    return 0, 0
+                if node not in memo:
+                    below = [paths(p) for p in parents[node]]
+                    clean = node == cid or not (roots[node] & false) - {rid}
+                    memo[node] = sum(b[0] for b in below), sum(b[1] for b in below) if clean else 0
+                return memo[node]
+
+            total, clean = paths(cid)
+            if not 0 < clean < total:
+                continue
+            pairs += 1
+            by_chance += clean / total
+            if rid in sources and _chain_ok(sources[rid], cid, rid, parents):
+                given += 1
+                hops += len(sources[rid]) - 1
+                clean_given += all(not (roots[step] & false) - {rid} for step in sources[rid][1:-1])
     return {
-        "schema": "genesis.answer/1",
-        "laws": {law["id"]: {"status": "unresolved"} for law in packet["laws"]},
-        "records": {r["id"]: "unresolved" for r in packet["records"]},
-        "claims": {cid: {"status": "unresolved", "sources": {}} for cid in packet["queries"]},
-        "work_units": 0,
+        "pairs_with_a_choice": pairs,
+        "clean_chains": ratio(clean_given, given),
+        "any_path": round(by_chance / pairs, 6) if pairs else None,
+        "hops": ratio(hops, given),
     }
 
 
-def score(packet, truth, answer_bytes, stderr=b""):
-    """Score one raw answer. Malformed or leaking answers score as if nothing was answered."""
-    problem = None
+def empty_answer(packet):
+    """What a system that produced nothing usable is scored as."""
+    return {
+        "schema": "genesis.answer/2",
+        "laws": {law["id"]: {"status": "unresolved"} for law in packet["laws"]},
+        "records": {r["id"]: "unresolved" for r in packet["records"]},
+        "claims": {cid: {"status": "unresolved", "sources": {}} for cid in packet["queries"]},
+        "work": dict.fromkeys(WORK_KINDS, 0),
+    }
+
+
+def _is_silent(answer):
+    return (
+        all(entry["status"] == "unresolved" for entry in answer["laws"].values())
+        and all(tag == "unresolved" for tag in answer["records"].values())
+        and all(c["status"] == "unresolved" and not c["sources"] for c in answer["claims"].values())
+    )
+
+
+def score(packet, truth, answer_bytes, stderr=b"", outcome="ok"):
+    """Score one raw answer.
+
+    execution.status keeps two things apart that earn the same marks: `abstained` is a
+    valid answer that leaves everything unresolved, `invalid` is an execution that broke
+    the rules or failed. An invalid answer is scored as if nothing had been said.
+    """
+    answer, reason, problem = None, None, None
     secrets = [truth["canary"].encode(), truth["seed"].encode()]
     if any(s in answer_bytes or s in stderr for s in secrets):
-        problem = "LEAK: output contains private truth material"
-    try:
-        answer = validate_answer(packet, loads(answer_bytes))
-    except ContractError as exc:
-        problem = problem or f"invalid answer: {exc}"
+        reason, problem = "leak", "LEAK: output contains private truth material"
+    elif outcome != "ok":
+        reason, problem = outcome, f"the investigator did not finish: {outcome}"
+    else:
+        try:
+            answer = validate_answer(packet, loads(answer_bytes))
+        except ContractError as exc:
+            reason, problem = "malformed", f"invalid answer: {exc}"
+        else:
+            over = [kind for kind in WORK_KINDS if answer["work"][kind] > packet["limits"][kind]]
+            if over:
+                reason, problem = "over_budget", f"reports more work than allowed: {', '.join(over)}"
+    reported = answer["work"] if answer else None
     if problem:
         answer = empty_answer(packet)
     reference = truth["reference"]
     return {
         "valid": problem is None,
         "problem": problem,
+        "execution": {
+            "status": "invalid" if problem else "abstained" if _is_silent(answer) else "answered",
+            "reason": reason,
+        },
         "conflict_detection": _score_conflicts(reference, truth["hidden_records"], answer),
         "traceability": _score_traces(packet, reference, answer),
+        "chain_diagnostic": _score_detours(packet, reference, answer),
         "rule_recovery": _score_rules(packet, reference, answer),
-        "work_units_self_reported": answer["work_units"],
+        "work_self_reported": reported,
     }
 
 
-def score_all(packet_bytes, truth, answers):
-    """answers: system name -> (stdout bytes, stderr bytes). Pure and order-independent."""
-    packet = check_truth(packet_bytes, truth)
+def score_all(packet_bytes, truth_bytes, answers, commitment=None):
+    """answers: system name -> (stdout, stderr, outcome). Pure and order-independent.
+
+    Which systems must be present is checked where a run is accepted, in manifest.py.
+    """
+    packet, truth = check_truth(packet_bytes, truth_bytes, commitment)
     return {
-        "schema": "genesis.scores/1",
+        "schema": "genesis.scores/2",
         "packet_sha256": sha256(packet_bytes),
-        "truth_sha256": sha256(dumps(truth)),
+        "truth_sha256": sha256(truth_bytes),
+        "truth_commitment": "matched" if commitment else "not supplied",
         "systems": {name: score(packet, truth, *answers[name]) for name in sorted(answers)},
     }
+
+
+__all__ = ["IntegrityError", "check_truth", "empty_answer", "ratio", "score", "score_all"]

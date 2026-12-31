@@ -1,101 +1,121 @@
-"""World generator: one seed in, one public packet and one private truth artifact out."""
+"""World generator: one seed in, one public packet and one private truth artifact out.
+
+How a law is made, and why it leaves so little to guess from:
+
+  1. Rule family, record count, inputs, tolerances and fault positions are drawn first.
+  2. DRAWS sets of hidden values are drawn for that fixed design. The design is kept only
+     if at least EACH of them make the law determined and at least EACH underdetermined.
+     One that allows both outcomes too rarely is nudged towards balance for up to RESTART
+     tries. One that never does is replaced.
+  3. A separate coin says which of the two is published.
+
+Nothing in steps 1 and 2 depends on the coin, so every public field except `value` is
+statistically independent of the answer by construction. The values are not: they are the
+evidence. genesis.controls measures what simple statistics of them still give away.
+"""
 
 from ..contract.codec import dumps, sha256
-from ..contract.families import (
-    FAMILIES,
-    domain_points,
-    enumerate_family,
-    hypothesis_count,
-    predict,
-)
-from ..contract.packet import MAX_FAULTS, PACKET_SCHEMA, TASK, apply_op, validate_packet
-from ..oracle.version_space import analyse, analyse_law, label
+from ..contract.families import FAMILIES, domain_points, enumerate_family, predict
+from ..contract.packet import MAX_FAULTS, PACKET_SCHEMA, apply_op, task_for, validate_packet
+from ..oracle.version_space import analyse
+from ..private.config import make_config, validate_config
+from ..private.truth import FAULT_GAP, TRUTH_SCHEMA, limits_for
 from .drbg import DRBG
+from .space import rule_space
 
-TRUTH_SCHEMA = "genesis.truth/1"
-
-RECORDS_PER_LAW = 18  # identical for every law, so the count never hints at the category
-FAULT_GAP = (4, 11)  # distance of an injected contradiction from the true value
-MAX_ATTEMPTS = 5000
-
-# Every world holds each category twice; which law gets which is private.
-CATEGORIES = ("clear", "clear_with_faults", "open", "open_with_fault") * 2
-
-SECOND_LEVEL, THIRD_LEVEL, FOURTH_LEVEL = 24, 12, 6
+LAWS = 8
+DRAWS, EACH = 40, 10
+RESTART = 60
+MAX_DESIGNS = 200_000  # a safety stop; the number actually needed is recorded in the truth
 
 
-def _observe(rng, family, params, points, faults):
-    """Records for one law. Noise is at most the stated tolerance; faults exceed it."""
-    faulty = set(rng.sample(range(len(points)), faults))
+def _design(rng, arity, faults, config):
+    """Everything about a law's records except their values."""
+    count = rng.between(*config["records"])
+    points = rng.sample(domain_points(arity), min(rng.between(*config["inputs"]), count))
+    points = rng.shuffled(points + [rng.choice(points) for _ in range(count - len(points))])
+    tolerances = [int(rng.below(100) < config["noisy_percent"]) for _ in points]
+    return points, tolerances, set(rng.sample(range(count), faults))
+
+
+def _nudged(rng, design, config):
+    """The same design with one record moved to another input, or two records swapped."""
+    points, tolerances, faults = list(design[0]), list(design[1]), design[2]
+    i, j = rng.below(len(points)), rng.below(len(points))
+    move = rng.below(4)
+    if move == 0:
+        tolerances[i], tolerances[j] = tolerances[j], tolerances[i]
+    elif move == 1:
+        points[i] = rng.choice(domain_points(len(points[i])))
+    else:
+        points[i] = points[j]
+    low, high = config["inputs"]
+    if not min(low, len(points)) <= len(set(points)) <= high:
+        return design
+    return points, tolerances, faults
+
+
+def _values(rng, family, params, design):
+    """Noise is at most the stated tolerance. Injected faults are always beyond it."""
     rows = []
-    for i, point in enumerate(points):
-        true_value = predict(family, params, point)
-        tolerance = rng.below(2)
-        if i in faulty:
+    for i, (point, tolerance) in enumerate(zip(design[0], design[1])):
+        injected = i in design[2]
+        if injected:
             offset = rng.between(*FAULT_GAP) * rng.choice((-1, 1))
         else:
             offset = rng.between(-tolerance, tolerance)
         rows.append(
             {
-                "id": i,
                 "inputs": list(point),
-                "value": true_value + offset,
+                "value": predict(family, params, point) + offset,
                 "tolerance": tolerance,
                 "offset": offset,
-                "injected": i in faulty,
+                "injected": injected,
             }
         )
     return rows
 
 
-def _points(rng, arity, category):
-    domain = domain_points(arity)
-    if category.startswith("clear"):
-        return [rng.choice(domain) for _ in range(RECORDS_PER_LAW)]
-    few = rng.sample(domain, rng.between(2, 4))
-    if category == "open":
-        return [rng.choice(few) for _ in range(RECORDS_PER_LAW)]
-    # One input is seen exactly twice; if one of those two is the fault, nobody can tell which.
-    pair, rest = few[0], few[1:]
-    return [pair, pair] + [rng.choice(rest) for _ in range(RECORDS_PER_LAW - 2)]
+def _outcomes(rng, family, members, space, design):
+    """DRAWS sets of values for one design, sorted by whether they leave the law open."""
+    found = {True: [], False: []}
+    for _ in range(DRAWS):
+        params = rng.choice(members)
+        rows = _values(rng, family, params, design)
+        is_open = not space.is_determined([(tuple(r["inputs"]), r["value"], r["tolerance"]) for r in rows])
+        found[is_open].append((params, rows))
+    return found
 
 
-def _make_law(rng, category):
-    """Draw a law of the requested category.
-
-    The family is fixed before the retry loop, so rejection cannot skew which families
-    appear. Only parameters, inputs and noise are redrawn.
-    """
-    family = rng.choice(sorted(FAMILIES))
+def _make_law(rng, family, wants_open, fault_percent, config):
     arity = FAMILIES[family][0]
     members = list(enumerate_family(family))
-    for attempt in range(1, MAX_ATTEMPTS + 1):
-        params = rng.choice(members)
-        faults = {"clear_with_faults": rng.between(1, MAX_FAULTS), "open_with_fault": 1}.get(category, 0)
-        rows = _observe(rng, family, params, _points(rng, arity, category), faults)
-        space, summary = analyse_law(arity, rows)
-        wanted = "determined" if category.startswith("clear") else "underdetermined"
-        if summary["status"] != wanted:
-            continue
-        if category == "open_with_fault":
-            fault = next(r["id"] for r in rows if r["injected"])
-            if label([fault in v for v in space.values()]) != "undetermined":
-                continue
-        return {
-            "category": category,
-            "arity": arity,
-            "rule": {"family": family, "params": list(params)},
-            "rows": rows,
-            "attempts": attempt,
-        }
-    raise RuntimeError(f"no {category} law found for family {family}")
+    space = rule_space(arity, tuple(config["families"]))
+    faults = sum(rng.below(100) < fault_percent for _ in range(MAX_FAULTS))
+    design, best, started = None, 0, 0
+    for tried in range(MAX_DESIGNS):
+        fresh = best == 0 or tried - started >= RESTART
+        candidate = _design(rng, arity, faults, config) if fresh else _nudged(rng, design, config)
+        found = _outcomes(rng, family, members, space, candidate)
+        balance = min(len(found[True]), len(found[False]))
+        if balance >= EACH:
+            params, rows = found[wants_open][0]
+            hidden = {"rule": {"family": family, "params": list(params)}, "faults": faults, "designs": tried + 1}
+            return {"arity": arity, "rows": rows, "hidden": hidden}
+        if fresh:
+            started = tried
+        if fresh or balance >= best:
+            design, best = candidate, balance
+    raise RuntimeError(f"no design allows both outcomes for family {family} with this configuration")
 
 
-def _make_claims(rng, records):
+def _make_claims(rng, records, config):
     """Layered claims. Built from public values only, without looking at the truth."""
     values = {}
     claims = []
     law_of = {}
+    low, high = config["fan_in"]
+    ops = ("sum", "difference", "max", "min") if low == 2 else ("sum", "max", "min")
 
     def add(op, parents, laws):
         key = len(claims)
@@ -109,20 +129,19 @@ def _make_claims(rng, records):
         add("reading", [i], {records[i]["law"]}) for i in rng.sample(range(len(records)), len(records) // 2)
     ]
     layers = [readings]
-    for size in (SECOND_LEVEL, THIRD_LEVEL, FOURTH_LEVEL):
+    for size in config["layers"]:
         below = layers[-1]
         older = [k for layer in layers for k in layer]
         layer = []
         for _ in range(size):
             first = rng.choice(below)
-            op = rng.choice(("sum", "difference", "max", "min"))
-            wanted = 2 if op == "difference" else rng.between(2, 3)
+            op = rng.choice(ops)
+            wanted = 2 if op == "difference" else rng.between(low, high)
             pool = [k for k in older if k != first]
-            if rng.below(2):  # half of the claims stay close to one law
-                pool = [k for k in pool if law_of[k] & law_of[first]] or pool
+            if rng.below(2):  # half of the claims stay close to one law, if it has enough
+                near = [k for k in pool if law_of[k] & law_of[first]]
+                pool = near if len(near) >= wanted - 1 else pool
             parents = rng.shuffled([first] + rng.sample(pool, wanted - 1))
-            if len(parents) < 2:
-                op, parents = "sum", [first, rng.choice([k for k in older if k != first])]
             layer.append(add(op, parents, set().union(*(law_of[p] for p in parents))))
         layers.append(layer)
 
@@ -146,54 +165,51 @@ def _make_claims(rng, records):
     return public, queries
 
 
-def generate(seed, work_percent=100):
+def generate(seed, config=None):
     """Return (packet, truth) as plain objects. Pure function of its arguments."""
+    config = validate_config(config or make_config())
     root = DRBG(seed)
+    # Shares of open laws and of faults vary by world, so no fixed count can be exploited.
+    mix = root.fork("mix")
+    open_percent, fault_percent = mix.between(*config["open_percent"]), mix.between(*config["fault_percent"])
     laws = []
-    for n, category in enumerate(root.fork("order").shuffled(CATEGORIES), 1):
-        law = _make_law(root.fork(f"law-{n}"), category)
-        law["id"] = f"L{n:02d}"
-        laws.append(law)
+    for n in range(1, LAWS + 1):
+        wants_open = root.fork(f"status-{n}").below(100) < open_percent
+        rng = root.fork(f"law-{n}")
+        law = _make_law(rng, rng.choice(config["families"]), wants_open, fault_percent, config)
+        laws.append({**law, "id": f"L{n:02d}", "open": wants_open})
 
     pairs = root.fork("records").shuffled([(law, row) for law in laws for row in law["rows"]])
     records, record_truth = [], {}
     for n, (law, row) in enumerate(pairs, 1):
         rid = f"R{n:03d}"
-        records.append(
-            {
-                "id": rid,
-                "law": law["id"],
-                "inputs": row["inputs"],
-                "value": row["value"],
-                "tolerance": row["tolerance"],
-            }
-        )
+        records.append({"id": rid, "law": law["id"], **{k: row[k] for k in ("inputs", "value", "tolerance")}})
         record_truth[rid] = {"injected": row["injected"], "offset": row["offset"]}
-    claims, queries = _make_claims(root.fork("claims"), records)
+    claims, queries = _make_claims(root.fork("claims"), records, config)
 
-    # 100 percent is what a naive scan of every rule against every record would need.
-    exhaustive = sum(RECORDS_PER_LAW * hypothesis_count(law["arity"]) for law in laws)
     packet = {
         "schema": PACKET_SCHEMA,
-        "task": TASK,
-        "limits": {"work_units": exhaustive * work_percent // 100},
+        "task": task_for(config["families"]),
+        "limits": {},
         "laws": [{"id": law["id"], "arity": law["arity"]} for law in laws],
         "records": records,
         "claims": claims,
         "queries": queries,
     }
+    packet["limits"] = limits_for(packet, config)
     validate_packet(packet)
+    reference = analyse(packet)
+    for law in laws:
+        if (reference["laws"][law["id"]]["status"] == "underdetermined") != law["open"]:
+            raise RuntimeError(f"{law['id']}: the oracle disagrees with the generator's status check")
     truth = {
         "schema": TRUTH_SCHEMA,
         "seed": seed,
-        "work_percent": work_percent,
+        "config": config,
         "canary": f"{root.fork('canary').bits64():016x}{root.fork('canary-2').bits64():016x}",
         "packet_sha256": sha256(dumps(packet)),
-        "hidden_laws": {
-            law["id"]: {"category": law["category"], "rule": law["rule"], "attempts": law["attempts"]}
-            for law in laws
-        },
+        "hidden_laws": {law["id"]: law["hidden"] for law in laws},
         "hidden_records": record_truth,
-        "reference": analyse(packet),
+        "reference": reference,
     }
     return packet, truth

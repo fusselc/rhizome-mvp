@@ -1,21 +1,21 @@
-"""Answer format shared by all four systems, with strict validation."""
+"""Answer format shared by every system, with strict validation."""
 
 from .codec import ContractError
 from .families import FAMILIES, is_valid
-from .packet import _keys
+from .packet import WORK_KINDS, _int, _keys
 
-ANSWER_SCHEMA = "genesis.answer/1"
+ANSWER_SCHEMA = "genesis.answer/2"
 RECORD_LABELS = ("consistent", "contradictory", "undetermined", "unresolved")
 CLAIM_LABELS = ("sound", "tainted", "indeterminate", "unresolved")
 
 
-def _rule(rule, arity, where):
+def _rule(rule, arity, families, where):
     _keys(rule, ("family", "params"), where)
     family, params = rule["family"], rule["params"]
     if not isinstance(family, str) or not isinstance(params, list) or not is_valid(family, params):
         raise ContractError(f"{where}: not a member of a published family")
-    if FAMILIES[family][0] != arity:
-        raise ContractError(f"{where}: family has the wrong arity")
+    if FAMILIES[family][0] != arity or family not in families:
+        raise ContractError(f"{where}: family is not available for this law")
 
 
 def _coverage(section, expected, where):
@@ -26,27 +26,30 @@ def _coverage(section, expected, where):
 def validate_answer(packet, answer):
     """Raise ContractError unless answer is well formed for packet.
 
-    Checks form only. Whether a rule, label or chain is right is the scorer's job.
+    Checks form only. Whether a rule, label or chain is right, and whether the reported
+    work fits the allowance, is the scorer's job.
     """
-    _keys(answer, ("schema", "laws", "records", "claims", "work_units"), "answer")
+    _keys(answer, ("schema", "laws", "records", "claims", "work"), "answer")
     if answer["schema"] != ANSWER_SCHEMA:
         raise ContractError("unsupported answer schema")
-    if type(answer["work_units"]) is not int or answer["work_units"] < 0:
-        raise ContractError("work_units must be a non-negative integer")
+    _keys(answer["work"], WORK_KINDS, "work")
+    for kind in WORK_KINDS:
+        _int(answer["work"][kind], f"work.{kind}", 0)
 
+    families = packet["task"]["families"]
     arity = {law["id"]: law["arity"] for law in packet["laws"]}
     _coverage(answer["laws"], arity, "laws")
     for law_id, entry in answer["laws"].items():
         status = entry.get("status") if isinstance(entry, dict) else None
         if status == "determined":
             _keys(entry, ("status", "rule"), law_id)
-            _rule(entry["rule"], arity[law_id], law_id)
+            _rule(entry["rule"], arity[law_id], families, law_id)
         elif status == "underdetermined":
             _keys(entry, ("status", "witnesses"), law_id)
             if not isinstance(entry["witnesses"], list) or len(entry["witnesses"]) != 2:
                 raise ContractError(f"{law_id}: exactly two witnesses are required")
             for rule in entry["witnesses"]:
-                _rule(rule, arity[law_id], law_id)
+                _rule(rule, arity[law_id], families, law_id)
         elif status == "unresolved":
             _keys(entry, ("status",), law_id)
         else:
