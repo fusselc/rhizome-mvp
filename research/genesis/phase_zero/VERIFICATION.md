@@ -6,12 +6,14 @@ Software verification only. Nothing here is evidence about reasoning ability, an
 
 | Item | Value |
 |---|---|
-| Code verified | `a776b3c9dfa6d5d30d50af702b4cb74fe77d9460` |
+| Code verified | `111cc48a2af8d73dbe5458989d5f515c68ace50f` |
 | Branch | `research/genesis-phase-zero` |
 | Base | `main` at `ab503eb2fce7f776974b960b5fa43da4bad98c54`, which includes PRs #8 and #9 |
 | Date | 30 December 2026 |
 
-The commit that adds this file changes no code.
+Later commits on the branch change only this file.
+
+The first full run was on `a776b3c9dfa6d5d30d50af702b4cb74fe77d9460`. CI then failed there on both Python versions: one attack's unsandboxed control climbed seven folders, and the CI checkout is eight deep. `111cc48` changes that one line in `tests/test_isolation.py` and nothing else. The failure was reproduced at the same depth, then the Linux tests, breakage check and offline benchmark were rerun at that depth with the fix. The Windows run, the repeat benchmark, the 2% run and the private-world commands below are from `a776b3c`.
 
 ## Environment
 
