@@ -109,12 +109,20 @@ def full_solves(out, data):
              for k, d in (("sandbox", rss), ("own", image))}
     out.verdict("H2", gross[0] <= 0.8 and net[0] <= 0.25 and max(extra.values()) <= 1, cheapest=cheapest,
                 cpu_ratio=gross, cpu_ratio_above_floor=net, extra_rss_mib=extra)
-    speed = {n: median(d.values()) for n, d in warm.items()}
-    out.verdict("H3", speed["counts"] < speed["astra:frontier@25"],
-                ratio=ratio(warm["counts"], warm["astra:frontier@25"]), ours_ms=speed["counts"],
-                frontier_ms=speed["astra:frontier@25"])
-    out.table("Warm CPU, one process, every cache on", ["system", "ms per world", "ours / theirs"],
-              [[n, speed[n], ratio(warm["counts"], warm[n])] for n in warm])
+    speed, kept = ({n: median(d.values()) for n, d in w.items()} for w in (warm, data["warm_indexed"]))
+    full, quarter = "counts", "astra:frontier@25"
+    out.verdict("H3", kept[full] < kept[quarter],  # "everything warm" includes their index: DEVIATIONS.md
+                ratio=ratio(data["warm_indexed"][full], data["warm_indexed"][quarter]), ours_ms=kept[full],
+                frontier_ms=kept[quarter], as_frozen={"holds": speed[full] < speed[quarter],
+                                                      "ratio": ratio(warm[full], warm[quarter])})
+    out.table("Warm CPU, one process, as frozen (Group A compiles its index again in every call)",
+              ["system", "ms per world", "ours / theirs"], [[n, speed[n], ratio(warm[full], warm[n])] for n in warm])
+    out.table("Warm CPU, one process, Group A's index kept between calls", ["system", "ms per world", "ours / theirs"],
+              [[n, kept[n], ratio(data["warm_indexed"][full], d)] for n, d in data["warm_indexed"].items()])
+    compiling = speed["astra:frontier"] - kept["astra:frontier"]
+    out.lines += [f"Compiling Group A's index takes about {compiling:.0f} ms per process. Its plain full solve then saves "
+                  f"{kept[full] - kept['astra:prefix']:.2f} ms per world against ours, so it pays for itself after about "
+                  f"{compiling / (kept[full] - kept['astra:prefix']):.0f} worlds in one process.", ""]
     return cpu
 
 
@@ -123,7 +131,7 @@ def budgeted(out, data, cpu):
     systems = list(dict.fromkeys(r["system"] for r in rows))
     parts = {p: by_seed(rows, p) for p in ("claims", "laws", "records", "held_out")}
     out.table("Record budget, pooled over five profiles and 25/50/75%",
-              ["system", "queried claims %", "laws %", "records %", "claims not queried %", "CPU ms", "wrong"],
+              ["system", "queried claims %", "laws %", "records %", "claims not queried %", "CPU ms (Group A: index included)", "wrong"],
               [[n, *(share([d[n] for d in parts[p].values()]) for p in parts),
                 median([r["cpu_ms"] for r in rows if r["system"] == n]),
                 sum(r["wrong"] for r in rows if r["system"] == n)] for n in systems])

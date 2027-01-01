@@ -57,9 +57,10 @@ fail.
 independent of all others: none of the three mechanisms needs a weighted graph.
 
 **Adopt the conventional competitor** as the baseline, and as the implementation for the current
-task, when it is exact, costs at most 0.8 of the cheapest historical system in external CPU with no
-more than 1 MiB of extra memory, and ties or beats at least two of the three mechanisms. Adoption
-says what to build on. It does not by itself refute Rhizome on another task.
+task, when it is exact, costs at most 0.8 of the cheapest historical system in external CPU *and* at
+most 0.25 of it above the floor process, with no more than 1 MiB of extra memory, and ties or beats
+at least two of the three mechanisms. Adoption says what to build on. It does not by itself refute
+Rhizome on another task. (The first version of this file left out the 0.25. See `DEVIATIONS.md`.)
 
 **Abandon the current hypothesis** ("integrating these mechanisms gives a computational advantage on
 bounded-fault rule induction") when the competitor is exact and cheaper and all three mechanisms
@@ -87,3 +88,19 @@ of these. A follow-up that has none of them repeats this study.
 
 Prediction to beat: on a task with property 1 only, a conventional scheduler over counts will still
 tie with Rhizome.
+
+## Where things stand
+
+Added after the evaluation. "Plan" is the decision table in section 9 of `PREREGISTRATION.md`, and it
+governs this study. "Standing" is this file. Numbers and their limits are in `REPORT.md`.
+
+| Decision | Plan | Standing | Why |
+|---|---|---|---|
+| Remove the reversible ledger | **met** | **met**, except for workloads that list every admissible rule after every event | Counting applies events in 0.08 to 0.14 of the CPU and 0.16 of the memory. On full listings the ledger is faster, by 1.16 to 1.26 times |
+| Remove the conflict bound | **met** | **met** | Saves no CPU in our representation. Adds 1.0 point of coverage, real but below 3 |
+| Call adaptive partial proof conventional scheduling | **met** | **met** | A conventional scheduler is 2.8 points ahead of Frontier at equal records |
+| Remove adaptivity as well | not met | not met | Our best fixed order recovers 8% of the gain. Adaptivity is worth having when records cost something |
+| Replace the graph | not met | **met** | The plan asked for 5 times the cost at every size from 2,000 claims and got 4.9 and 7.5 against sets only. For the same output it is about 2 times. Weights changed no answer |
+| Adopt the competitor | not met | not met | H2 fails: 0.37 above the floor, where 0.25 was required |
+| Abandon the current hypothesis | not met | not met | Needs the row above |
+| Continue development of the integration | not met | not met | No integrated system and no complete ablation exist to judge |

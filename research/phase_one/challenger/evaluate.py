@@ -2,8 +2,9 @@
 
     python3 -m challenger.evaluate PART --seeds results/seeds.json --out results
 
-PART is one of full, footprint, warm, clash, budget, settle, allowance, stream, exact, memory. Each writes one
-JSON file. full, warm, clash and stream are timings and should run with nothing else running.
+PART is one of full, footprint, warm, warm_indexed, clash, budget, settle, allowance, stream,
+exact, memory. Each writes one JSON file. full, warm, warm_indexed, clash and stream are timings
+and should run with nothing else running.
 """
 
 import argparse
@@ -260,6 +261,23 @@ def warm(seeds):
     return {name: dict(zip(map(str, seeds), in_fork(warm_case, name, seeds))) for name in WARM}
 
 
+def _indexed_case(name, seeds):
+    """warm_case, with Group A's compiled rule index kept between solves. Its code is unchanged."""
+    module = history.astra()
+    build = lru_cache(maxsize=None)(module.Index)
+    module.Index = lambda arity, families: build(arity, tuple(families))
+    return warm_case(name, seeds)
+
+
+def warm_indexed(seeds):
+    """Added after the evaluation, in Group A's favour. See DEVIATIONS.md.
+
+    Group A's solver compiles its index again in every call, so in `warm` it never was warm.
+    """
+    names = ("counts", "counts@25", *(f"astra:{p}{cap}" for p in ("frontier", "prefix") for cap in ("", "@25")))
+    return {name: dict(zip(map(str, seeds), in_fork(_indexed_case, name, seeds))) for name in names}
+
+
 def clash(seeds):
     """Warm full solves with and without the conflict bound, alternating in one process."""
     rows = []
@@ -444,7 +462,7 @@ def memory(seeds):
                 for (n, s), (held, peak) in zip(tasks, pool.map(_memory_task, tasks))]
 
 
-PARTS = {f.__name__: f for f in (full, footprint, warm, clash, budget, settle, allowance, stream, exact, memory)}
+PARTS = {f.__name__: f for f in (full, footprint, warm, warm_indexed, clash, budget, settle, allowance, stream, exact, memory)}
 
 
 def main():

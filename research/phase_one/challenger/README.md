@@ -13,6 +13,7 @@ Start with **[REPORT.md](REPORT.md)**.
 | [PREREGISTRATION.md](PREREGISTRATION.md) | Hypotheses and criteria, committed before any candidate code |
 | [CALIBRATION.md](CALIBRATION.md) | Kernel selection and every scheduling variant tried |
 | [READINGS.md](READINGS.md) | How open wordings in the plan were read, committed with the freeze |
+| [DEVIATIONS.md](DEVIATIONS.md) | What changed after the freeze, including a correction that flips H3 against us |
 | [results/tables.md](results/tables.md), [results/verdicts.json](results/verdicts.json) | Every number, generated |
 
 ## The competitor in one paragraph
@@ -30,7 +31,8 @@ most queries per record. Standard library only, no precompiled index.
 2. `21a831a` three kernels, selection and tuning on calibration seeds 3001–3010
 3. `9b1653b` freeze: all code, analysis and readings. The 30 evaluation seeds are derived from
    this hash (`seeds.py`)
-4. results and report
+4. `da8e303` standing rejection criteria, before any evaluation result was opened
+5. results, one correction (`DEVIATIONS.md`) and the report
 
 ## Run it
 
@@ -47,8 +49,8 @@ Tests, about 50 seconds:
 python3 -m unittest discover -s challenger/tests -t .
 ```
 
-One part of the evaluation (`clash full warm stream footprint budget settle allowance exact
-memory`), then the limitation cases, then the verdicts:
+One part of the evaluation (`clash full warm warm_indexed stream footprint budget settle
+allowance exact memory`), then the limitation cases, then the verdicts:
 
 ```bash
 python3 -m challenger.evaluate budget --seeds challenger/results/seeds.json --out challenger/results
@@ -63,7 +65,7 @@ python3 -m challenger.analyse challenger/results
 ```
 
 Counts, coverage and labels reproduce exactly. Timings depend on the machine: compare ratios, and
-run `clash`, `full`, `warm`, `stream` and `limits` with nothing else running.
+run `clash`, `full`, `warm`, `warm_indexed`, `stream` and `limits` with nothing else running.
 
 ## Code map
 

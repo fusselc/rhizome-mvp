@@ -1,0 +1,315 @@
+{
+ "summary": {
+  "counts": {
+   "errors": 0,
+   "checked": 9131,
+   "solve_ms": 4.9132055,
+   "event_ms": 0.05599412634178779,
+   "peak_kib": 146.76123046875,
+   "ratios": {
+    "solve_ms": 1.0,
+    "event_ms": 1.0,
+    "peak_kib": 1.6964030725988972
+   },
+   "score": 1.192640857881004
+  },
+  "consensus": {
+   "errors": 0,
+   "checked": 9131,
+   "solve_ms": 6.66009,
+   "event_ms": 1.387045953488372,
+   "peak_kib": 86.51318359375,
+   "ratios": {
+    "solve_ms": 1.3555488367014163,
+    "event_ms": 24.771275919582212,
+    "peak_kib": 1.0
+   },
+   "score": 3.2261744577708242
+  },
+  "sql": {
+   "errors": 0,
+   "checked": 9131,
+   "solve_ms": 201.6040885,
+   "event_ms": 30.953653019065584,
+   "peak_kib": 4198.10400390625,
+   "ratios": {
+    "solve_ms": 41.033107306421435,
+    "event_ms": 552.8017854966552,
+    "peak_kib": 48.52559840613165
+   },
+   "score": 103.2503615086973
+  }
+ },
+ "rows": [
+  {
+   "seed": 3001,
+   "kernel": "counts",
+   "errors": 0,
+   "checked": 1150,
+   "solve_ms": 6.978047,
+   "event_ms": 0.055345950819672134,
+   "peak_kib": 158.26171875
+  },
+  {
+   "seed": 3001,
+   "kernel": "consensus",
+   "errors": 0,
+   "checked": 1150,
+   "solve_ms": 6.687912999999999,
+   "event_ms": 1.1482913196721314,
+   "peak_kib": 78.2490234375
+  },
+  {
+   "seed": 3001,
+   "kernel": "sql",
+   "errors": 0,
+   "checked": 1150,
+   "solve_ms": 272.06907800000005,
+   "event_ms": 23.139727163934428,
+   "peak_kib": 5012.5107421875
+  },
+  {
+   "seed": 3002,
+   "kernel": "counts",
+   "errors": 0,
+   "checked": 958,
+   "solve_ms": 4.859995,
+   "event_ms": 0.05535447107438017,
+   "peak_kib": 151.322265625
+  },
+  {
+   "seed": 3002,
+   "kernel": "consensus",
+   "errors": 0,
+   "checked": 958,
+   "solve_ms": 6.565154,
+   "event_ms": 1.865039438016529,
+   "peak_kib": 89.5830078125
+  },
+  {
+   "seed": 3002,
+   "kernel": "sql",
+   "errors": 0,
+   "checked": 958,
+   "solve_ms": 179.91680499999998,
+   "event_ms": 51.76295471900827,
+   "peak_kib": 3817.728515625
+  },
+  {
+   "seed": 3003,
+   "kernel": "counts",
+   "errors": 0,
+   "checked": 1014,
+   "solve_ms": 5.055983,
+   "event_ms": 0.0617942,
+   "peak_kib": 142.080078125
+  },
+  {
+   "seed": 3003,
+   "kernel": "consensus",
+   "errors": 0,
+   "checked": 1014,
+   "solve_ms": 6.569905000000001,
+   "event_ms": 1.2918870608695652,
+   "peak_kib": 85.876953125
+  },
+  {
+   "seed": 3003,
+   "kernel": "sql",
+   "errors": 0,
+   "checked": 1014,
+   "solve_ms": 241.98022799999998,
+   "event_ms": 43.004651547826086,
+   "peak_kib": 4574.5361328125
+  },
+  {
+   "seed": 3004,
+   "kernel": "counts",
+   "errors": 0,
+   "checked": 1116,
+   "solve_ms": 4.966416000000001,
+   "event_ms": 0.05476194573643412,
+   "peak_kib": 153.94921875
+  },
+  {
+   "seed": 3004,
+   "kernel": "consensus",
+   "errors": 0,
+   "checked": 1116,
+   "solve_ms": 7.895879,
+   "event_ms": 1.40520407751938,
+   "peak_kib": 87.1494140625
+  },
+  {
+   "seed": 3004,
+   "kernel": "sql",
+   "errors": 0,
+   "checked": 1116,
+   "solve_ms": 147.343738,
+   "event_ms": 22.01870899224806,
+   "peak_kib": 2795.8203125
+  },
+  {
+   "seed": 3005,
+   "kernel": "counts",
+   "errors": 0,
+   "checked": 1184,
+   "solve_ms": 4.967911,
+   "event_ms": 0.05509027131782945,
+   "peak_kib": 167.1513671875
+  },
+  {
+   "seed": 3005,
+   "kernel": "consensus",
+   "errors": 0,
+   "checked": 1184,
+   "solve_ms": 6.632267000000001,
+   "event_ms": 1.368887829457364,
+   "peak_kib": 85.5556640625
+  },
+  {
+   "seed": 3005,
+   "kernel": "sql",
+   "errors": 0,
+   "checked": 1184,
+   "solve_ms": 138.448352,
+   "event_ms": 33.836934209302335,
+   "peak_kib": 3804.845703125
+  },
+  {
+   "seed": 3006,
+   "kernel": "counts",
+   "errors": 0,
+   "checked": 530,
+   "solve_ms": 4.750411,
+   "event_ms": 0.06440882499999999,
+   "peak_kib": 135.15234375
+  },
+  {
+   "seed": 3006,
+   "kernel": "consensus",
+   "errors": 0,
+   "checked": 530,
+   "solve_ms": 8.903535,
+   "event_ms": 2.2463019124999994,
+   "peak_kib": 90.2578125
+  },
+  {
+   "seed": 3006,
+   "kernel": "sql",
+   "errors": 0,
+   "checked": 530,
+   "solve_ms": 179.804015,
+   "event_ms": 51.197813812499994,
+   "peak_kib": 4006.591796875
+  },
+  {
+   "seed": 3007,
+   "kernel": "counts",
+   "errors": 0,
+   "checked": 865,
+   "solve_ms": 3.9917759999999998,
+   "event_ms": 0.05269688288288288,
+   "peak_kib": 146.720703125
+  },
+  {
+   "seed": 3007,
+   "kernel": "consensus",
+   "errors": 0,
+   "checked": 865,
+   "solve_ms": 5.3182160000000005,
+   "event_ms": 1.301787189189189,
+   "peak_kib": 82.9482421875
+  },
+  {
+   "seed": 3007,
+   "kernel": "sql",
+   "errors": 0,
+   "checked": 865,
+   "solve_ms": 234.492774,
+   "event_ms": 28.070371828828833,
+   "peak_kib": 4389.6162109375
+  },
+  {
+   "seed": 3008,
+   "kernel": "counts",
+   "errors": 0,
+   "checked": 568,
+   "solve_ms": 4.14957,
+   "event_ms": 0.05663378160919541,
+   "peak_kib": 146.8017578125
+  },
+  {
+   "seed": 3008,
+   "kernel": "consensus",
+   "errors": 0,
+   "checked": 568,
+   "solve_ms": 7.165385000000001,
+   "event_ms": 2.0402143908045973,
+   "peak_kib": 97.6259765625
+  },
+  {
+   "seed": 3008,
+   "kernel": "sql",
+   "errors": 0,
+   "checked": 568,
+   "solve_ms": 121.33251,
+   "event_ms": 35.466331091954025,
+   "peak_kib": 3789.8359375
+  },
+  {
+   "seed": 3009,
+   "kernel": "counts",
+   "errors": 0,
+   "checked": 776,
+   "solve_ms": 3.7757500000000004,
+   "event_ms": 0.05918153608247422,
+   "peak_kib": 116.3876953125
+  },
+  {
+   "seed": 3009,
+   "kernel": "consensus",
+   "errors": 0,
+   "checked": 776,
+   "solve_ms": 5.993432,
+   "event_ms": 1.0888394226804126,
+   "peak_kib": 81.7080078125
+  },
+  {
+   "seed": 3009,
+   "kernel": "sql",
+   "errors": 0,
+   "checked": 776,
+   "solve_ms": 223.291372,
+   "event_ms": 19.594779597938143,
+   "peak_kib": 4443.2783203125
+  },
+  {
+   "seed": 3010,
+   "kernel": "counts",
+   "errors": 0,
+   "checked": 970,
+   "solve_ms": 5.105091,
+   "event_ms": 0.05843527586206897,
+   "peak_kib": 145.1943359375
+  },
+  {
+   "seed": 3010,
+   "kernel": "consensus",
+   "errors": 0,
+   "checked": 970,
+   "solve_ms": 9.417468999999999,
+   "event_ms": 1.6501540862068964,
+   "peak_kib": 88.787109375
+  },
+  {
+   "seed": 3010,
+   "kernel": "sql",
+   "errors": 0,
+   "checked": 970,
+   "solve_ms": 248.361938,
+   "event_ms": 26.153244198275864,
+   "peak_kib": 4596.400390625
+  }
+ ]
+}
