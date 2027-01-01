@@ -1,0 +1,16 @@
+{
+  "python": "3.12.14",
+  "machine": "x86_64",
+  "platform": "Linux",
+  "limits": {
+    "cpu_seconds": 60,
+    "wall_seconds": 120,
+    "memory_bytes": 536870912,
+    "stdout_bytes": 4194304,
+    "stderr_bytes": 65536
+  },
+  "staging_sha256": {
+    "controls": "591bc63d4aa831cb93aa991ff1b8fa815bb87d2f5adefd9188f77b35e129c0e2",
+    "astra": "344df60379ed786ec65cd3812fd2ebbf4693c82499632456d67b8790045903c8"
+  }
+}
