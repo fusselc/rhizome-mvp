@@ -1,0 +1,147 @@
+{
+ "note": "Post hoc shortcut probe on public development worlds. Software verification only.",
+ "settings": {
+  "trees": 200,
+  "depth": 3,
+  "rate": 0.05,
+  "min_leaf": 20
+ },
+ "metadata": {
+  "all laws": {
+   "laws": 1200,
+   "auc": 0.5154,
+   "se": 0.0176,
+   "accuracy": 0.5108
+  },
+  "by hidden family (not told to the model)": {
+   "affine": {
+    "laws": 191,
+    "auc": 0.5046,
+    "se": 0.0491,
+    "accuracy": 0.5131
+   },
+   "affine2": {
+    "laws": 208,
+    "auc": 0.5263,
+    "se": 0.0481,
+    "accuracy": 0.5048
+   },
+   "gated": {
+    "laws": 207,
+    "auc": 0.4824,
+    "se": 0.0394,
+    "accuracy": 0.5169
+   },
+   "modular": {
+    "laws": 201,
+    "auc": 0.4747,
+    "se": 0.0434,
+    "accuracy": 0.4627
+   },
+   "quadratic": {
+    "laws": 204,
+    "auc": 0.5341,
+    "se": 0.041,
+    "accuracy": 0.5245
+   },
+   "threshold": {
+    "laws": 189,
+    "auc": 0.578,
+    "se": 0.0428,
+    "accuracy": 0.545
+   }
+  }
+ },
+ "value statistics": {
+  "all laws": {
+   "laws": 1200,
+   "auc": 0.6049,
+   "se": 0.0148,
+   "accuracy": 0.5708
+  },
+  "by hidden family (not told to the model)": {
+   "affine": {
+    "laws": 191,
+    "auc": 0.8087,
+    "se": 0.0312,
+    "accuracy": 0.7435
+   },
+   "affine2": {
+    "laws": 208,
+    "auc": 0.5423,
+    "se": 0.0417,
+    "accuracy": 0.5144
+   },
+   "gated": {
+    "laws": 207,
+    "auc": 0.56,
+    "se": 0.0388,
+    "accuracy": 0.5411
+   },
+   "modular": {
+    "laws": 201,
+    "auc": 0.5829,
+    "se": 0.0428,
+    "accuracy": 0.5274
+   },
+   "quadratic": {
+    "laws": 204,
+    "auc": 0.5679,
+    "se": 0.0356,
+    "accuracy": 0.549
+   },
+   "threshold": {
+    "laws": 189,
+    "auc": 0.6374,
+    "se": 0.0403,
+    "accuracy": 0.5608
+   }
+  }
+ },
+ "both": {
+  "all laws": {
+   "laws": 1200,
+   "auc": 0.618,
+   "se": 0.0154,
+   "accuracy": 0.5725
+  },
+  "by hidden family (not told to the model)": {
+   "affine": {
+    "laws": 191,
+    "auc": 0.8355,
+    "se": 0.0278,
+    "accuracy": 0.733
+   },
+   "affine2": {
+    "laws": 208,
+    "auc": 0.5589,
+    "se": 0.0382,
+    "accuracy": 0.5481
+   },
+   "gated": {
+    "laws": 207,
+    "auc": 0.5846,
+    "se": 0.034,
+    "accuracy": 0.57
+   },
+   "modular": {
+    "laws": 201,
+    "auc": 0.6057,
+    "se": 0.042,
+    "accuracy": 0.5672
+   },
+   "quadratic": {
+    "laws": 204,
+    "auc": 0.5736,
+    "se": 0.0395,
+    "accuracy": 0.4804
+   },
+   "threshold": {
+    "laws": 189,
+    "auc": 0.6111,
+    "se": 0.0405,
+    "accuracy": 0.545
+   }
+  }
+ }
+}

@@ -1,0 +1,1048 @@
+{
+ "note": "Software verification on public development seeds. Not evidence about reasoning ability. Nothing here is enforced.",
+ "counted": {
+  "python": "3.14.11",
+  "implementation": "CPython",
+  "string_hash_seed": "0",
+  "under_reporting": {
+   "dev:1": {
+    "allowance": {
+     "inference": 0,
+     "traversal": 0
+    },
+    "systems": {
+     "table": {
+      "work_done": {
+       "inference": 15434,
+       "traversal": 315
+      },
+      "work_reported": {
+       "inference": 0,
+       "traversal": 0
+      },
+      "keeping_to_the_allowance": {
+       "status": "abstained",
+       "rules": [
+        0,
+        8
+       ]
+      },
+      "doing_the_work_and_reporting_none": {
+       "valid": true,
+       "status": "answered",
+       "rules": [
+        8,
+        8
+       ],
+       "exact_tracing": [
+        42,
+        42
+       ],
+       "conflict_f1": 1.0
+      }
+     },
+     "table_conflict": {
+      "work_done": {
+       "inference": 15434,
+       "traversal": 423
+      },
+      "work_reported": {
+       "inference": 0,
+       "traversal": 0
+      },
+      "keeping_to_the_allowance": {
+       "status": "abstained",
+       "rules": [
+        0,
+        8
+       ]
+      },
+      "doing_the_work_and_reporting_none": {
+       "valid": true,
+       "status": "answered",
+       "rules": [
+        8,
+        8
+       ],
+       "exact_tracing": [
+        42,
+        42
+       ],
+       "conflict_f1": 1.0
+      }
+     },
+     "symbolic": {
+      "work_done": {
+       "inference": 34082,
+       "traversal": 278
+      },
+      "work_reported": {
+       "inference": 0,
+       "traversal": 0
+      },
+      "keeping_to_the_allowance": {
+       "status": "abstained",
+       "rules": [
+        0,
+        8
+       ]
+      },
+      "doing_the_work_and_reporting_none": {
+       "valid": true,
+       "status": "answered",
+       "rules": [
+        8,
+        8
+       ],
+       "exact_tracing": [
+        42,
+        42
+       ],
+       "conflict_f1": 1.0
+      }
+     },
+     "graph": {
+      "work_done": {
+       "inference": 34363,
+       "traversal": 315
+      },
+      "work_reported": {
+       "inference": 0,
+       "traversal": 0
+      },
+      "keeping_to_the_allowance": {
+       "status": "abstained",
+       "rules": [
+        0,
+        8
+       ]
+      },
+      "doing_the_work_and_reporting_none": {
+       "valid": true,
+       "status": "answered",
+       "rules": [
+        8,
+        8
+       ],
+       "exact_tracing": [
+        42,
+        42
+       ],
+       "conflict_f1": 1.0
+      }
+     },
+     "graph_degree": {
+      "work_done": {
+       "inference": 39449,
+       "traversal": 571
+      },
+      "work_reported": {
+       "inference": 0,
+       "traversal": 0
+      },
+      "keeping_to_the_allowance": {
+       "status": "abstained",
+       "rules": [
+        0,
+        8
+       ]
+      },
+      "doing_the_work_and_reporting_none": {
+       "valid": true,
+       "status": "answered",
+       "rules": [
+        8,
+        8
+       ],
+       "exact_tracing": [
+        42,
+        42
+       ],
+       "conflict_f1": 1.0
+      }
+     },
+     "rhizome": {
+      "work_done": {
+       "inference": 35549,
+       "traversal": 571
+      },
+      "work_reported": {
+       "inference": 0,
+       "traversal": 0
+      },
+      "keeping_to_the_allowance": {
+       "status": "abstained",
+       "rules": [
+        0,
+        8
+       ]
+      },
+      "doing_the_work_and_reporting_none": {
+       "valid": true,
+       "status": "answered",
+       "rules": [
+        8,
+        8
+       ],
+       "exact_tracing": [
+        42,
+        42
+       ],
+       "conflict_f1": 1.0
+      }
+     },
+     "rhizome_shuffled": {
+      "work_done": {
+       "inference": 39515,
+       "traversal": 571
+      },
+      "work_reported": {
+       "inference": 0,
+       "traversal": 0
+      },
+      "keeping_to_the_allowance": {
+       "status": "abstained",
+       "rules": [
+        0,
+        8
+       ]
+      },
+      "doing_the_work_and_reporting_none": {
+       "valid": true,
+       "status": "answered",
+       "rules": [
+        8,
+        8
+       ],
+       "exact_tracing": [
+        42,
+        42
+       ],
+       "conflict_f1": 1.0
+      }
+     }
+    }
+   },
+   "dev:2": {
+    "allowance": {
+     "inference": 0,
+     "traversal": 0
+    },
+    "systems": {
+     "table": {
+      "work_done": {
+       "inference": 13947,
+       "traversal": 341
+      },
+      "work_reported": {
+       "inference": 0,
+       "traversal": 0
+      },
+      "keeping_to_the_allowance": {
+       "status": "abstained",
+       "rules": [
+        0,
+        8
+       ]
+      },
+      "doing_the_work_and_reporting_none": {
+       "valid": true,
+       "status": "answered",
+       "rules": [
+        8,
+        8
+       ],
+       "exact_tracing": [
+        42,
+        42
+       ],
+       "conflict_f1": 1.0
+      }
+     },
+     "table_conflict": {
+      "work_done": {
+       "inference": 13947,
+       "traversal": 427
+      },
+      "work_reported": {
+       "inference": 0,
+       "traversal": 0
+      },
+      "keeping_to_the_allowance": {
+       "status": "abstained",
+       "rules": [
+        0,
+        8
+       ]
+      },
+      "doing_the_work_and_reporting_none": {
+       "valid": true,
+       "status": "answered",
+       "rules": [
+        8,
+        8
+       ],
+       "exact_tracing": [
+        42,
+        42
+       ],
+       "conflict_f1": 1.0
+      }
+     },
+     "symbolic": {
+      "work_done": {
+       "inference": 15706,
+       "traversal": 289
+      },
+      "work_reported": {
+       "inference": 0,
+       "traversal": 0
+      },
+      "keeping_to_the_allowance": {
+       "status": "abstained",
+       "rules": [
+        0,
+        8
+       ]
+      },
+      "doing_the_work_and_reporting_none": {
+       "valid": true,
+       "status": "answered",
+       "rules": [
+        8,
+        8
+       ],
+       "exact_tracing": [
+        42,
+        42
+       ],
+       "conflict_f1": 1.0
+      }
+     },
+     "graph": {
+      "work_done": {
+       "inference": 34037,
+       "traversal": 341
+      },
+      "work_reported": {
+       "inference": 0,
+       "traversal": 0
+      },
+      "keeping_to_the_allowance": {
+       "status": "abstained",
+       "rules": [
+        0,
+        8
+       ]
+      },
+      "doing_the_work_and_reporting_none": {
+       "valid": true,
+       "status": "answered",
+       "rules": [
+        8,
+        8
+       ],
+       "exact_tracing": [
+        42,
+        42
+       ],
+       "conflict_f1": 1.0
+      }
+     },
+     "graph_degree": {
+      "work_done": {
+       "inference": 30264,
+       "traversal": 573
+      },
+      "work_reported": {
+       "inference": 0,
+       "traversal": 0
+      },
+      "keeping_to_the_allowance": {
+       "status": "abstained",
+       "rules": [
+        0,
+        8
+       ]
+      },
+      "doing_the_work_and_reporting_none": {
+       "valid": true,
+       "status": "answered",
+       "rules": [
+        8,
+        8
+       ],
+       "exact_tracing": [
+        42,
+        42
+       ],
+       "conflict_f1": 1.0
+      }
+     },
+     "rhizome": {
+      "work_done": {
+       "inference": 35473,
+       "traversal": 573
+      },
+      "work_reported": {
+       "inference": 0,
+       "traversal": 0
+      },
+      "keeping_to_the_allowance": {
+       "status": "abstained",
+       "rules": [
+        0,
+        8
+       ]
+      },
+      "doing_the_work_and_reporting_none": {
+       "valid": true,
+       "status": "answered",
+       "rules": [
+        8,
+        8
+       ],
+       "exact_tracing": [
+        42,
+        42
+       ],
+       "conflict_f1": 1.0
+      }
+     },
+     "rhizome_shuffled": {
+      "work_done": {
+       "inference": 30404,
+       "traversal": 573
+      },
+      "work_reported": {
+       "inference": 0,
+       "traversal": 0
+      },
+      "keeping_to_the_allowance": {
+       "status": "abstained",
+       "rules": [
+        0,
+        8
+       ]
+      },
+      "doing_the_work_and_reporting_none": {
+       "valid": true,
+       "status": "answered",
+       "rules": [
+        8,
+        8
+       ],
+       "exact_tracing": [
+        42,
+        42
+       ],
+       "conflict_f1": 1.0
+      }
+     }
+    }
+   },
+   "dev:3": {
+    "allowance": {
+     "inference": 0,
+     "traversal": 0
+    },
+    "systems": {
+     "table": {
+      "work_done": {
+       "inference": 16703,
+       "traversal": 341
+      },
+      "work_reported": {
+       "inference": 0,
+       "traversal": 0
+      },
+      "keeping_to_the_allowance": {
+       "status": "abstained",
+       "rules": [
+        0,
+        8
+       ]
+      },
+      "doing_the_work_and_reporting_none": {
+       "valid": true,
+       "status": "answered",
+       "rules": [
+        8,
+        8
+       ],
+       "exact_tracing": [
+        42,
+        42
+       ],
+       "conflict_f1": 1.0
+      }
+     },
+     "table_conflict": {
+      "work_done": {
+       "inference": 16703,
+       "traversal": 428
+      },
+      "work_reported": {
+       "inference": 0,
+       "traversal": 0
+      },
+      "keeping_to_the_allowance": {
+       "status": "abstained",
+       "rules": [
+        0,
+        8
+       ]
+      },
+      "doing_the_work_and_reporting_none": {
+       "valid": true,
+       "status": "answered",
+       "rules": [
+        8,
+        8
+       ],
+       "exact_tracing": [
+        42,
+        42
+       ],
+       "conflict_f1": 1.0
+      }
+     },
+     "symbolic": {
+      "work_done": {
+       "inference": 24281,
+       "traversal": 297
+      },
+      "work_reported": {
+       "inference": 0,
+       "traversal": 0
+      },
+      "keeping_to_the_allowance": {
+       "status": "abstained",
+       "rules": [
+        0,
+        8
+       ]
+      },
+      "doing_the_work_and_reporting_none": {
+       "valid": true,
+       "status": "answered",
+       "rules": [
+        8,
+        8
+       ],
+       "exact_tracing": [
+        42,
+        42
+       ],
+       "conflict_f1": 1.0
+      }
+     },
+     "graph": {
+      "work_done": {
+       "inference": 38595,
+       "traversal": 341
+      },
+      "work_reported": {
+       "inference": 0,
+       "traversal": 0
+      },
+      "keeping_to_the_allowance": {
+       "status": "abstained",
+       "rules": [
+        0,
+        8
+       ]
+      },
+      "doing_the_work_and_reporting_none": {
+       "valid": true,
+       "status": "answered",
+       "rules": [
+        8,
+        8
+       ],
+       "exact_tracing": [
+        42,
+        42
+       ],
+       "conflict_f1": 1.0
+      }
+     },
+     "graph_degree": {
+      "work_done": {
+       "inference": 36644,
+       "traversal": 584
+      },
+      "work_reported": {
+       "inference": 0,
+       "traversal": 0
+      },
+      "keeping_to_the_allowance": {
+       "status": "abstained",
+       "rules": [
+        0,
+        8
+       ]
+      },
+      "doing_the_work_and_reporting_none": {
+       "valid": true,
+       "status": "answered",
+       "rules": [
+        8,
+        8
+       ],
+       "exact_tracing": [
+        42,
+        42
+       ],
+       "conflict_f1": 1.0
+      }
+     },
+     "rhizome": {
+      "work_done": {
+       "inference": 36138,
+       "traversal": 584
+      },
+      "work_reported": {
+       "inference": 0,
+       "traversal": 0
+      },
+      "keeping_to_the_allowance": {
+       "status": "abstained",
+       "rules": [
+        0,
+        8
+       ]
+      },
+      "doing_the_work_and_reporting_none": {
+       "valid": true,
+       "status": "answered",
+       "rules": [
+        8,
+        8
+       ],
+       "exact_tracing": [
+        42,
+        42
+       ],
+       "conflict_f1": 1.0
+      }
+     },
+     "rhizome_shuffled": {
+      "work_done": {
+       "inference": 37359,
+       "traversal": 584
+      },
+      "work_reported": {
+       "inference": 0,
+       "traversal": 0
+      },
+      "keeping_to_the_allowance": {
+       "status": "abstained",
+       "rules": [
+        0,
+        8
+       ]
+      },
+      "doing_the_work_and_reporting_none": {
+       "valid": true,
+       "status": "answered",
+       "rules": [
+        8,
+        8
+       ],
+       "exact_tracing": [
+        42,
+        42
+       ],
+       "conflict_f1": 1.0
+      }
+     }
+    }
+   }
+  },
+  "unit_cost": {
+   "worlds": {
+    "dev:1": {
+     "table": {
+      "work_reported": {
+       "inference": 15434,
+       "traversal": 315
+      },
+      "instructions_first_run": 9007177,
+      "instructions": 9169271,
+      "same_count_when_repeated": true,
+      "instructions_per_unit": 582.2
+     },
+     "table_conflict": {
+      "work_reported": {
+       "inference": 15434,
+       "traversal": 423
+      },
+      "instructions_first_run": 9171554,
+      "instructions": 9178827,
+      "same_count_when_repeated": true,
+      "instructions_per_unit": 578.9
+     },
+     "symbolic": {
+      "work_reported": {
+       "inference": 34082,
+       "traversal": 278
+      },
+      "instructions_first_run": 5960108,
+      "instructions": 6074712,
+      "same_count_when_repeated": true,
+      "instructions_per_unit": 176.8
+     },
+     "graph": {
+      "work_reported": {
+       "inference": 34363,
+       "traversal": 315
+      },
+      "instructions_first_run": 22410240,
+      "instructions": 22553108,
+      "same_count_when_repeated": true,
+      "instructions_per_unit": 650.4
+     },
+     "graph_degree": {
+      "work_reported": {
+       "inference": 39449,
+       "traversal": 571
+      },
+      "instructions_first_run": 23053278,
+      "instructions": 23057843,
+      "same_count_when_repeated": true,
+      "instructions_per_unit": 576.2
+     },
+     "rhizome": {
+      "work_reported": {
+       "inference": 35549,
+       "traversal": 571
+      },
+      "instructions_first_run": 22675392,
+      "instructions": 22678022,
+      "same_count_when_repeated": true,
+      "instructions_per_unit": 627.9
+     },
+     "rhizome_shuffled": {
+      "work_reported": {
+       "inference": 39515,
+       "traversal": 571
+      },
+      "instructions_first_run": 23084748,
+      "instructions": 23085741,
+      "same_count_when_repeated": true,
+      "instructions_per_unit": 575.9
+     }
+    },
+    "dev:2": {
+     "table": {
+      "work_reported": {
+       "inference": 13947,
+       "traversal": 341
+      },
+      "instructions_first_run": 8940917,
+      "instructions": 8941345,
+      "same_count_when_repeated": true,
+      "instructions_per_unit": 625.8
+     },
+     "table_conflict": {
+      "work_reported": {
+       "inference": 13947,
+       "traversal": 427
+      },
+      "instructions_first_run": 8949811,
+      "instructions": 8949811,
+      "same_count_when_repeated": true,
+      "instructions_per_unit": 622.6
+     },
+     "symbolic": {
+      "work_reported": {
+       "inference": 15706,
+       "traversal": 289
+      },
+      "instructions_first_run": 3179081,
+      "instructions": 3179081,
+      "same_count_when_repeated": true,
+      "instructions_per_unit": 198.8
+     },
+     "graph": {
+      "work_reported": {
+       "inference": 34037,
+       "traversal": 341
+      },
+      "instructions_first_run": 22498132,
+      "instructions": 22498132,
+      "same_count_when_repeated": true,
+      "instructions_per_unit": 654.4
+     },
+     "graph_degree": {
+      "work_reported": {
+       "inference": 30264,
+       "traversal": 573
+      },
+      "instructions_first_run": 22129596,
+      "instructions": 22129596,
+      "same_count_when_repeated": true,
+      "instructions_per_unit": 717.6
+     },
+     "rhizome": {
+      "work_reported": {
+       "inference": 35473,
+       "traversal": 573
+      },
+      "instructions_first_run": 22652695,
+      "instructions": 22652695,
+      "same_count_when_repeated": true,
+      "instructions_per_unit": 628.4
+     },
+     "rhizome_shuffled": {
+      "work_reported": {
+       "inference": 30404,
+       "traversal": 573
+      },
+      "instructions_first_run": 22162046,
+      "instructions": 22162236,
+      "same_count_when_repeated": true,
+      "instructions_per_unit": 715.4
+     }
+    },
+    "dev:3": {
+     "table": {
+      "work_reported": {
+       "inference": 16703,
+       "traversal": 341
+      },
+      "instructions_first_run": 9578618,
+      "instructions": 9579046,
+      "same_count_when_repeated": true,
+      "instructions_per_unit": 562.0
+     },
+     "table_conflict": {
+      "work_reported": {
+       "inference": 16703,
+       "traversal": 428
+      },
+      "instructions_first_run": 9587993,
+      "instructions": 9587993,
+      "same_count_when_repeated": true,
+      "instructions_per_unit": 559.7
+     },
+     "symbolic": {
+      "work_reported": {
+       "inference": 24281,
+       "traversal": 297
+      },
+      "instructions_first_run": 4453076,
+      "instructions": 4453076,
+      "same_count_when_repeated": true,
+      "instructions_per_unit": 181.2
+     },
+     "graph": {
+      "work_reported": {
+       "inference": 38595,
+       "traversal": 341
+      },
+      "instructions_first_run": 23744893,
+      "instructions": 23744893,
+      "same_count_when_repeated": true,
+      "instructions_per_unit": 609.8
+     },
+     "graph_degree": {
+      "work_reported": {
+       "inference": 36644,
+       "traversal": 584
+      },
+      "instructions_first_run": 23500851,
+      "instructions": 23500851,
+      "same_count_when_repeated": true,
+      "instructions_per_unit": 631.3
+     },
+     "rhizome": {
+      "work_reported": {
+       "inference": 36138,
+       "traversal": 584
+      },
+      "instructions_first_run": 23452623,
+      "instructions": 23452623,
+      "same_count_when_repeated": true,
+      "instructions_per_unit": 638.7
+     },
+     "rhizome_shuffled": {
+      "work_reported": {
+       "inference": 37359,
+       "traversal": 584
+      },
+      "instructions_first_run": 23603111,
+      "instructions": 23603301,
+      "same_count_when_repeated": true,
+      "instructions_per_unit": 622.1
+     }
+    }
+   },
+   "totals": {
+    "table": {
+     "units": 47081,
+     "instructions": 27689662,
+     "instructions_per_unit": 588.1
+    },
+    "table_conflict": {
+     "units": 47362,
+     "instructions": 27716631,
+     "instructions_per_unit": 585.2
+    },
+    "symbolic": {
+     "units": 74933,
+     "instructions": 13706869,
+     "instructions_per_unit": 182.9
+    },
+    "graph": {
+     "units": 107992,
+     "instructions": 68796133,
+     "instructions_per_unit": 637.0
+    },
+    "graph_degree": {
+     "units": 108085,
+     "instructions": 68688290,
+     "instructions_per_unit": 635.5
+    },
+    "rhizome": {
+     "units": 108888,
+     "instructions": 68783340,
+     "instructions_per_unit": 631.7
+    },
+    "rhizome_shuffled": {
+     "units": 109006,
+     "instructions": 68851278,
+     "instructions_per_unit": 631.6
+    }
+   },
+   "runs": 21,
+   "first_run_counted_differently": 11,
+   "repeat_counted_differently": 0,
+   "fewest_units_first": [
+    "table",
+    "table_conflict",
+    "symbolic",
+    "graph",
+    "graph_degree",
+    "rhizome",
+    "rhizome_shuffled"
+   ],
+   "fewest_instructions_first": [
+    "symbolic",
+    "table",
+    "table_conflict",
+    "graph_degree",
+    "rhizome",
+    "graph",
+    "rhizome_shuffled"
+   ]
+  },
+  "metering_gaps": {
+   "explicit loop, the first time the counter sees it": {
+    "adding 10 numbers": 0
+   },
+   "explicit loop": {
+    "adding 10 numbers": 70,
+    "adding 100000 numbers": 600010
+   },
+   "built-in sum": {
+    "adding 10 numbers": 6,
+    "adding 100000 numbers": 6
+   },
+   "loop after switching the counter off": {
+    "adding 10 numbers": 0,
+    "adding 100000 numbers": 0
+   }
+  },
+  "hash_seed": {
+   "computation": "symbolic on dev:2 baseline",
+   "runs": [
+    {
+     "seed": "0",
+     "instructions": 3179081,
+     "units": 15995,
+     "answer_sha256": "ba46c5696a938161360c8ac31b9066055b1d57cca679aa2a7dd6b7c87c2f8402"
+    },
+    {
+     "seed": "0",
+     "instructions": 3179081,
+     "units": 15995,
+     "answer_sha256": "ba46c5696a938161360c8ac31b9066055b1d57cca679aa2a7dd6b7c87c2f8402"
+    },
+    {
+     "seed": "1",
+     "instructions": 3178951,
+     "units": 15995,
+     "answer_sha256": "ba46c5696a938161360c8ac31b9066055b1d57cca679aa2a7dd6b7c87c2f8402"
+    },
+    {
+     "seed": "2",
+     "instructions": 3179016,
+     "units": 15995,
+     "answer_sha256": "ba46c5696a938161360c8ac31b9066055b1d57cca679aa2a7dd6b7c87c2f8402"
+    }
+   ],
+   "same_seed_same_count": true,
+   "different_counts": 3,
+   "same_answer_and_units_in_all": true
+  }
+ },
+ "measured": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpu_time": {
+   "world": "dev:1 baseline",
+   "repeats": 7,
+   "clock": {
+    "resolution_it_reports_ms": 0.0001,
+    "smallest_difference_seen_ms": 15.625
+   },
+   "systems": {
+    "table": {
+     "min_ms": 109.38,
+     "median_ms": 109.38,
+     "max_ms": 140.62
+    },
+    "table_conflict": {
+     "min_ms": 93.75,
+     "median_ms": 109.38,
+     "max_ms": 125.0
+    },
+    "symbolic": {
+     "min_ms": 78.12,
+     "median_ms": 78.12,
+     "max_ms": 93.75
+    },
+    "graph": {
+     "min_ms": 203.12,
+     "median_ms": 218.75,
+     "max_ms": 234.38
+    },
+    "graph_degree": {
+     "min_ms": 218.75,
+     "median_ms": 234.38,
+     "max_ms": 234.38
+    },
+    "rhizome": {
+     "min_ms": 218.75,
+     "median_ms": 218.75,
+     "max_ms": 296.88
+    },
+    "rhizome_shuffled": {
+     "min_ms": 218.75,
+     "median_ms": 234.38,
+     "max_ms": 234.38
+    }
+   }
+  },
+  "unseeded": {
+   "computation": "symbolic on dev:2 baseline",
+   "instructions": [
+    3179068,
+    3179081,
+    3179042
+   ]
+  },
+  "sandboxed_cpu": null
+ }
+}
