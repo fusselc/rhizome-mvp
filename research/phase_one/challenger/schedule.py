@@ -227,9 +227,6 @@ def run(case, arm, budget, settle=False):
             for rid in leftovers(case)[: budget - case.reads]:
                 case.read(rid)
         return
-    if arm == "adaptive_clash":
-        for law in case.laws.values():
-            law.clash = clash_bound(case, law)
     planner = Planner(case)
     while case.reads < budget and (rid := planner.next(budget - case.reads)) is not None:
         planner.read(rid)

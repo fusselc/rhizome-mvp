@@ -10,7 +10,6 @@ admissible rules lie between the two. An answer is given only when it follows fr
 from genesis.contract.answer import ANSWER_SCHEMA
 from genesis.contract.packet import MAX_FAULTS
 
-from . import schedule
 from .kernels.counts import Counts
 
 ARMS = ("adaptive", "adaptive_clash", "static", "static_skip")
@@ -195,9 +194,15 @@ def solve(packet, arm="adaptive", settle=False):
     """settle: stop as soon as every traced query is settled, whatever is left to spend."""
     case = Case(packet)
     budget = packet["limits"]["inference"]
-    if budget >= len(packet["records"]) and not settle:
+    short = settle or budget < len(packet["records"])
+    if short or arm == "adaptive_clash":
+        from . import schedule  # loaded only when something has to be chosen
+    if arm == "adaptive_clash":
+        for law in case.laws.values():
+            law.clash = schedule.clash_bound(case, law)
+    if short:
+        schedule.run(case, arm, budget, settle)
+    else:
         for rid in case.law_of:
             case.read(rid)
-    else:
-        schedule.run(case, arm, budget, settle)
     return case.answer()

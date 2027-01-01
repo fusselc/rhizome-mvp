@@ -9,6 +9,7 @@ from genesis.generator.world import generate
 
 from ..kernels.consensus import Consensus
 from ..kernels.counts import Counts
+from ..kernels.space import positions, space_for
 from ..kernels.sql import Sql
 from .support import random_records, rec, reference, reference_touch
 
@@ -106,8 +107,41 @@ class Kernel:
                     self.check(kernel, arity, live)
 
 
+class Positions(unittest.TestCase):
+    def test_positions_are_the_set_bits_in_order(self):
+        rng = random.Random(1)
+        for density in (0.0, 0.01, 0.5, 1.0):
+            want = [i for i in range(3000) if rng.random() < density]
+            self.assertEqual(list(positions(sum(1 << i for i in want))), want)
+
+    def test_members_names_every_rule_once_in_lane_order(self):
+        for arity in (1, 2):
+            space = space_for(arity)
+            rules = list(space.members(space.valid))
+            self.assertEqual(len(set(rules)), space.rules)
+            for rule in rules[::97]:  # the name belongs to the bit: that rule alone fits itself
+                i = rules.index(rule)
+                where = list(positions(space.valid))[i]
+                self.assertEqual(list(space.members(1 << where)), [rule])
+            self.assertEqual({f for f, _ in rules}, set(space.families))
+
+
 class CountsTest(Kernel, unittest.TestCase):
     make = Counts
+
+    def test_identical_readings_share_one_bitmap_until_the_last_is_withdrawn(self):
+        kernel = Counts(1)
+        records = [rec(i, [3], 7) for i in (1, 2, 3)] + [rec(4, [5], 7)]
+        for r in records:
+            kernel.add(r)
+        self.assertIs(kernel.missed["R001"], kernel.missed["R002"])
+        self.assertEqual(len(kernel.readings), 2)
+        kernel.retract(records[0])
+        kernel.retract(records[1])
+        self.assertEqual(len(kernel.readings), 2)
+        kernel.retract(records[2])
+        self.assertEqual(len(kernel.readings), 1)
+        self.check(kernel, 1, records[3:])
 
 
 class ConsensusTest(Kernel, unittest.TestCase):

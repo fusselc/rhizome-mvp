@@ -7,9 +7,12 @@ Nothing is compiled ahead of time except the list of partial rules.
 """
 
 import struct
+from array import array
+from bisect import bisect_right
 from functools import lru_cache
+from itertools import product
 
-from genesis.contract.families import FAMILIES, families_for, predict
+from genesis.contract.families import FAMILIES, domain_points, families_for, predict
 
 LANE = 32
 
@@ -36,24 +39,20 @@ class Space:
     def __init__(self, arity, families=FAMILIES):
         self.arity = arity
         self.families = families_for(arity, families)
-        self.partial = []  # lane -> (family, all parameters but the last, lowest last value)
+        self.blocks = []  # (first lane, family), one lane per setting of all parameters but the last
         sizes = []
         for family in self.families:
-            *first, (_, low, high) = FAMILIES[family][1]
-            for prefix in _products(first):
-                if family == "modular":
-                    if prefix[1] >= prefix[0]:
-                        continue
-                    sizes.append(min(high, prefix[0] - 1) - low + 1)
-                else:
-                    sizes.append(high - low + 1)
-                self.partial.append((family, prefix, low))
+            self.blocks.append((len(sizes), family))
+            *_, (_, low, high) = FAMILIES[family][1]
+            for prefix in _prefixes(family):
+                sizes.append((min(high, prefix[0] - 1) if family == "modular" else high) - low + 1)
         self.rules = sum(sizes)
         self.lanes = struct.Struct(f"<{len(sizes)}I")
         self.valid = self._join([(1 << size) - 1 for size in sizes])
         self._base = {}  # point -> additive families' values without their last parameter
         self._turns = {}  # point -> for each (m, a), the rotation a*x mod m
         self._windows = {}  # (span, size) -> _Windows
+        self._equal = {}  # rule -> bitmap of the rules that are the same function
 
     def _join(self, lanes):
         return int.from_bytes(self.lanes.pack(*lanes), "little")
@@ -77,11 +76,11 @@ class Space:
 
     def _additive(self, family, point, low, high):
         """family(prefix, last) = g(prefix) + last, so the agreeing values are one window."""
-        *first, (_, bottom, top) = FAMILIES[family][1]
+        *_, (_, bottom, top) = FAMILIES[family][1]
         key = family, point
         base = self._base.get(key)
         if base is None:
-            base = self._base[key] = [predict(family, (*p, bottom), point) for p in _products(first)]
+            base = self._base[key] = array("i", [predict(family, (*p, bottom), point) for p in _prefixes(family)])
         window = self._window(high - low, top - bottom + 1)
         return [window[low - g] for g in base]
 
@@ -98,10 +97,7 @@ class Space:
         """(a*x + b) mod m: the agreeing b are the agreeing residues rotated by a*x."""
         turns = self._turns.get(point)
         if turns is None:
-            turns = self._turns[point] = [
-                (m, prefix[1] * point[0] % m, (1 << m) - 1)
-                for family, prefix, _ in self.partial if family == "modular" for m in prefix[:1]
-            ]
+            turns = self._turns[point] = [(m, a * point[0] % m, (1 << m) - 1) for m, a in _prefixes("modular")]
         window = self._window(high - low, LANE)[low]
         if not window:
             return [0] * len(turns)
@@ -126,22 +122,63 @@ class Space:
         below = [bits] * (a_high - a_low + 1)
         return above * reached + below * (t_high - t_low + 1 - reached)
 
+    def equal_to(self, rule):
+        """Bitmap of the rules that are the same function as rule."""
+        same = self._equal.get(rule)
+        if same is None:
+            same = self.valid
+            for point in domain_points(self.arity):
+                same &= self.matched(point, predict(*rule, point), 0)
+            if len(self._equal) > 1000:
+                self._equal.clear()
+            for member in self.members(same):
+                self._equal[member] = same
+        return same
+
     def members(self, bitmap):
         """Rules in a bitmap, in lane order."""
-        while bitmap:
-            lowest = bitmap & -bitmap
-            bitmap ^= lowest
-            lane, offset = divmod(lowest.bit_length() - 1, LANE)
-            family, prefix, bottom = self.partial[lane]
-            yield family, (*prefix, bottom + offset)
+        current = None
+        for i in positions(bitmap):
+            lane = i // LANE
+            if lane != current:
+                current = lane
+                start, family = self.blocks[bisect_right(self.blocks, lane, key=lambda block: block[0]) - 1]
+                prefix, bottom = _prefix_at(family, lane - start), FAMILIES[family][1][-1][1]
+            yield family, (*prefix, bottom + i % LANE)
 
 
-def _products(parameters):
-    """Every setting of the given (name, low, high) parameters, in order."""
-    out = [()]
-    for _, low, high in parameters:
-        out = [done + (value,) for done in out for value in range(low, high + 1)]
-    return out
+def positions(bitmap):
+    """The set bits of a bitmap, lowest first, in one pass however many there are."""
+    text = bin(bitmap)[:1:-1]
+    i = text.find("1")
+    while i >= 0:
+        yield i
+        i = text.find("1", i + 1)
+
+
+def _prefixes(family):
+    """Every valid setting of all parameters but the last, in order."""
+    *first, _ = FAMILIES[family][1]
+    for prefix in product(*(range(low, high + 1) for _, low, high in first)):
+        if family != "modular" or prefix[1] < prefix[0]:
+            yield prefix
+
+
+def _prefix_at(family, index):
+    """The setting at a position of _prefixes(family)."""
+    if family == "modular":
+        return _modular_prefixes()[index]
+    *first, _ = FAMILIES[family][1]
+    out = []
+    for _, low, high in reversed(first):
+        index, digit = divmod(index, high - low + 1)
+        out.append(low + digit)
+    return tuple(reversed(out))
+
+
+@lru_cache(maxsize=1)
+def _modular_prefixes():
+    return tuple(_prefixes("modular"))
 
 
 @lru_cache(maxsize=None)

@@ -11,6 +11,7 @@ import os
 import statistics
 import sys
 import time
+import traceback
 import tracemalloc
 from concurrent.futures import ProcessPoolExecutor
 
@@ -36,6 +37,8 @@ def in_fork(work, *args):
     if not pid:
         try:
             os.write(write, json.dumps(work(*args)).encode())
+        except BaseException:
+            traceback.print_exc()
         finally:
             os._exit(0)
     os.close(write)

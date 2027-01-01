@@ -54,15 +54,25 @@ class Counts:
         self.space = space_for(arity, families)
         self.planes = []  # planes[i] holds binary digit i of every rule's miss count
         self.missed = {}  # live record id -> bitmap of the rules that miss it
+        self.readings = {}  # (input, value, tolerance) -> [that bitmap, live records sharing it]
 
     def add(self, record):
         if record["id"] in self.missed:
             raise ValueError(f"{record['id']} is already live")
-        missed = self.missed[record["id"]] = self.space.missed(record)
-        carry(self.planes, missed)
+        key = (*record["inputs"], record["value"], record["tolerance"])
+        reading = self.readings.get(key)
+        if reading is None:
+            reading = self.readings[key] = [self.space.missed(record), 0]
+        reading[1] += 1
+        self.missed[record["id"]] = reading[0]
+        carry(self.planes, reading[0])
 
     def retract(self, record):
         borrow(self.planes, self.missed.pop(record["id"]))
+        key = (*record["inputs"], record["value"], record["tolerance"])
+        self.readings[key][1] -= 1
+        if not self.readings[key][1]:
+            del self.readings[key]
 
     def within(self, k):
         """Bitmap of the rules that miss at most k live records."""
